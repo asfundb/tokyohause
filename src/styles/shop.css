@@ -130,7 +130,7 @@ main button.link { flex: 0; background: none; color: var(--soft); padding: 0; fo
 
 /* Footer */
 .foot { border-top: 1px solid var(--rule); padding-top: 3rem; font-size: 0.9375rem; }
-.foot > div { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; }
+.foot > div { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; }
 .foot .wordmark { text-align: left; margin-bottom: 0.75rem; }
 .foot nav a { display: block; text-decoration: none; padding: 0.15rem 0; }
 .foot nav a:hover { text-decoration: underline; }
@@ -171,3 +171,34 @@ main button.link { flex: 0; background: none; color: var(--soft); padding: 0; fo
   .sort > p { display: none; }
 }
 main > section.letter { padding-top: 0; margin-bottom: 2.5rem; }
+
+.brand-logo { display: block; max-width: 100%; width: auto; height: 2.5rem; object-fit: contain; }
+.brands-intro p { color: var(--soft); margin: -1rem 0 2rem; }
+.brand-rows { list-style: none; margin-top: 3rem; }
+.brand-rows > li { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding: 3rem 0; border-top: 1px solid var(--rule); scroll-margin-top: 1rem; }
+.brand-rows h2 { margin-bottom: 0.75rem; }
+.brand-rows > li > div p { color: var(--soft); margin-bottom: 1.5rem; max-width: 24rem; }
+.preview { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.preview a { display: block; text-decoration: none; }
+.preview p { margin-top: 0.5rem; font-size: 0.875rem; }
+.preview a:hover p { text-decoration: underline; }
+.brand-head { padding: 1rem 0 2.5rem; max-width: 40rem; }
+.brand-head h1 { margin-bottom: 1rem; }
+.brand-head p { color: var(--soft); }
+@media (max-width: 900px) {
+  .brand-rows > li { grid-template-columns: 1fr; padding: 2rem 0; }
+  .preview { gap: 0.6rem; }
+}
+
+.info { max-width: 40rem; }
+.info .lead { font: 500 1.3rem/1.6 var(--mincho); }
+.info h2 { font-size: 1.3rem; margin: 2.5rem 0 0.5rem; }
+.info table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; text-align: left; }
+.info th, .info td { padding: 0.6rem 0.5rem 0.6rem 0; border-bottom: 1px solid var(--rule); text-align: left; }
+.info p + p, .info table + p { margin-top: 0.75rem; }
+/* Details still to be decided. */
+mark { background: #fff1b8; color: var(--sumi); padding: 0 0.2em; }
+@media (max-width: 560px) {
+  .brands { grid-template-columns: repeat(2, 1fr); }
+  .brands a { padding: 1rem 0.5rem; font-size: 1.05rem; height: 100%; align-items: center; }
+}

@@ -1,0 +1,20 @@
+---
+import InfoPage from '../components/InfoPage.astro';
+---
+
+<InfoPage title="Delivery" ja="配送" description="Delivery options, costs and times.">
+  <p class="lead">Where we send orders, what it costs and how long it takes.</p>
+  <h2>UK delivery</h2>
+  <table>
+    <thead><tr><th scope="col">Service</th><th scope="col">Time</th><th scope="col">Cost</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Standard</th><td><mark>Working days</mark></td><td><mark>Price</mark></td></tr>
+      <tr><th scope="row">Express</th><td><mark>Working days</mark></td><td><mark>Price</mark></td></tr>
+    </tbody>
+  </table>
+  <p>Free standard delivery on orders over <mark>amount, or remove this line</mark>.</p>
+  <h2>Dispatch</h2>
+  <p>Orders placed before <mark>time</mark> on a working day are sent <mark>the same or next working day</mark>.</p>
+  <h2>Outside the UK</h2>
+  <p><mark>List the countries you send to and the costs, or say you only deliver within the UK.</mark></p>
+</InfoPage>

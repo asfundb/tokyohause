@@ -1,0 +1,16 @@
+---
+import { brandSlug } from '../lib/brands';
+
+interface Props { name: string }
+const { name } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/brands/*.{svg,png,webp}', { eager: true });
+const slug = brandSlug(name);
+const logo = Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.\w+$/, '') === slug)?.[1].default;
+---
+
+{logo ? (
+  <img class="brand-logo" src={logo.src} width={logo.width} height={logo.height} alt={name} />
+) : (
+  <span class="brand-name">{name}</span>
+)}

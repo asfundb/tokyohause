@@ -22,3 +22,23 @@ export function listBrands(products: { vendor: string }[]) {
     .map(([name, count]) => ({ name, count, slug: brandSlug(name) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
+
+// Introductions, keyed by brand page address. A brand without one shows none.
+export const brandIntros: Record<string, { short: string; long: string }> = {
+  penco: {
+    short: 'Bright, hard-wearing desk goods with a retro streak.',
+    long: 'Penco is a line from Hightide, a stationery maker in Fukuoka. Its pens, clipboards and storage borrow from old American office supplies, in cheerful colours and sturdy materials.',
+  },
+  midori: {
+    short: 'Thoughtful paper goods for letters, lists and decorating.',
+    long: 'Midori is a Japanese stationery brand from Designphil. Its letter sets, stickers and small desk tools are quietly clever, with a lot of care given to paper.',
+  },
+  'md-paper': {
+    short: 'Plain, lovely notebooks built around the paper itself.',
+    long: 'MD Paper is Midori’s own writing paper and the notebooks made from it. The design is deliberately bare, so attention goes to how the page feels under a pen.',
+  },
+  'travelers-company': {
+    short: 'Leather notebooks with refills, made to travel and age well.',
+    long: 'Traveler’s Company makes the Traveler’s Notebook: a simple leather cover held with an elastic band, filled with whichever refills you like. It is meant to pick up marks and become your own.',
+  },
+};

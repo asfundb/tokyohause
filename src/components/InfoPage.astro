@@ -1,0 +1,13 @@
+---
+import Shop from '../layouts/Shop.astro';
+
+interface Props { title: string; ja: string; description: string }
+const { title, ja, description } = Astro.props;
+---
+
+<Shop title={title} description={description}>
+  <article class="info">
+    <div class="title"><h1>{title}</h1><span lang="ja">{ja}</span></div>
+    <slot />
+  </article>
+</Shop>

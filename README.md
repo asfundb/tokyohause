@@ -35,3 +35,7 @@ Don't merge into `main` before those are set: `main` deploys to tokyohause.com.
 Brand pages come from each product's Vendor field in Shopify. The demo assigns
 real brand names to sample products (`src/lib/brands.ts`), so don't publish it
 in demo mode.
+
+Before launch: fill every highlighted `<mark>` on `/about`, `/delivery`,
+`/returns` and `/contact`, add logos to `src/assets/brands/`, and check the
+brand introductions in `src/lib/brands.ts`.

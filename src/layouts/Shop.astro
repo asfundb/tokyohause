@@ -76,6 +76,13 @@ const term = Astro.url.searchParams.get('q') ?? '';
           <h2>Shop</h2>
           {links.map((link) => <a href={link.href}>{link.title}</a>)}
         </nav>
+        <nav aria-label="Help">
+          <h2>Help</h2>
+          <a href="/about">About us</a>
+          <a href="/delivery">Delivery</a>
+          <a href="/returns">Returns</a>
+          <a href="/contact">Contact</a>
+        </nav>
         <nav aria-label="Your shopping">
           <h2>Your shopping</h2>
           <a href="/search">Search</a>

@@ -1,7 +1,8 @@
 ---
 import Shop from '../../layouts/Shop.astro';
+import BrandLogo from '../../components/BrandLogo.astro';
 import Listing from '../../components/Listing.astro';
-import { brandSlug } from '../../lib/brands';
+import { brandIntros, brandSlug } from '../../lib/brands';
 import { getProducts, type ProductSummary } from '../../lib/shopify';
 
 export const prerender = false;
@@ -18,10 +19,14 @@ try {
 if (!failed && products.length === 0) return new Response('Brand not found', { status: 404 });
 
 const name = products[0]?.vendor ?? 'Brand';
+const intro = brandIntros[Astro.params.slug!];
 ---
 
-<Shop title={name}>
+<Shop title={name} description={intro?.short}>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><a href="/brands">Brands</a></nav>
-  <div class="title"><h1>{name}</h1></div>
+  <header class="brand-head">
+    <h1><BrandLogo name={name} /></h1>
+    {intro && <p>{intro.long}</p>}
+  </header>
   <Listing products={products} failed={failed} />
 </Shop>

@@ -2,6 +2,7 @@
 import Shop from '../layouts/Shop.astro';
 import Manuscript from '../components/Manuscript.astro';
 import ProductGrid from '../components/ProductGrid.astro';
+import BrandLogo from '../components/BrandLogo.astro';
 import Signup from '../components/Signup.astro';
 import { categories } from '../lib/categories';
 import { listBrands } from '../lib/brands';
@@ -89,7 +90,7 @@ const brands = listBrands(products);
     <section aria-labelledby="by-brand">
       <div class="heading"><h2 id="by-brand">Shop by brand</h2><a href="/brands">All brands</a></div>
       <ul class="brands">
-        {brands.slice(0, 8).map((brand) => <li><a href={`/brands/${brand.slug}`}>{brand.name}</a></li>)}
+        {brands.slice(0, 8).map((brand) => <li><a href={`/brands/${brand.slug}`}><BrandLogo name={brand.name} /></a></li>)}
       </ul>
     </section>
   )}
