@@ -1,0 +1,103 @@
+---
+import '@fontsource/shippori-mincho/500.css';
+import '@fontsource/zen-kaku-gothic-new/400.css';
+import '@fontsource/zen-kaku-gothic-new/700.css';
+import '../styles/global.css';
+import Manuscript from '../components/Manuscript.astro';
+
+const title = 'tokyohause — Japanese stationery, opening soon';
+const description = 'An online shop for Japanese pens, notebooks, washi tape and desk tools. Opening soon.';
+
+const stock = [
+  { en: 'Pens and pencils', ja: '筆記具', note: 'Gel pens, fountain pens, brush pens and mechanical pencils' },
+  { en: 'Notebooks and paper', ja: '紙製品', note: 'Notebooks, planners, letter sets and memo pads' },
+  { en: 'Washi tape and stickers', ja: '装飾', note: 'Masking tape, seals and stamps' },
+  { en: 'Desk tools', ja: '文具小物', note: 'Pencil cases, scissors, erasers and rulers' },
+];
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href="https://tokyohause.com/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://tokyohause.com/" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#fbfbf7" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro">
+        <p class="wordmark">tokyohause</p>
+        <h1>Japanese stationery, opening soon.</h1>
+        <p class="lede">
+          We’re putting together an online shop of Japanese pens, paper and desk tools. Leave your email and we’ll tell you when the doors open.
+        </p>
+
+        <form id="signup" action="/api/subscribe" method="post">
+          <label for="email">Email address</label>
+          <div class="field">
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" />
+            <button type="submit">Tell me when you open</button>
+          </div>
+          <div class="trap" aria-hidden="true">
+            <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <p class="status" role="status"></p>
+          <p class="small">We’ll only use your email for news about the shop. You can unsubscribe at any time.</p>
+        </form>
+      </header>
+
+      <Manuscript />
+
+      <section class="stock" aria-labelledby="stock-title">
+        <h2 id="stock-title">What we’ll be stocking</h2>
+        <ul>
+          {stock.map((item) => (
+            <li>
+              <h3>{item.en}</h3>
+              <span lang="ja">{item.ja}</span>
+              <p>{item.note}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <footer>© {new Date().getFullYear()} tokyohause</footer>
+    </main>
+
+    <script>
+      const form = document.querySelector<HTMLFormElement>('#signup')!;
+      const status = form.querySelector<HTMLElement>('.status')!;
+      const button = form.querySelector('button')!;
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        status.textContent = '';
+        try {
+          const response = await fetch(form.action, {
+            method: 'POST',
+            headers: { accept: 'application/json' },
+            body: new URLSearchParams(new FormData(form) as unknown as Record<string, string>),
+          });
+          const { message } = await response.json();
+          status.textContent = message;
+          status.dataset.state = response.ok ? 'ok' : 'error';
+          if (response.ok) form.reset();
+        } catch {
+          status.textContent = 'We couldn’t reach the server. Check your connection and try again.';
+          status.dataset.state = 'error';
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
