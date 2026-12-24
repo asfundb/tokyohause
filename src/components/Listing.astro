@@ -16,33 +16,46 @@ const priced = products.some((product) => product.priceRange);
 const sorted = products.filter((product) => !chosen || product.vendor === chosen);
 if (sort === 'low') sorted.sort((a, b) => price(a) - price(b));
 if (sort === 'high') sorted.sort((a, b) => price(b) - price(a));
+
+// Each filter is a link that keeps the other choice.
+const link = (key: 'brand' | 'sort', value: string) => {
+  const params = new URLSearchParams(Astro.url.searchParams);
+  if (value) params.set(key, value);
+  else params.delete(key);
+  return params.size ? `?${params}` : Astro.url.pathname;
+};
+const brandChoices = [{ name: 'All brands', value: '', count: products.length }, ...brands.map(({ name, count }) => ({ name, value: name, count }))];
+const sortChoices = [['new', 'Newest'], ['low', 'Price, low to high'], ['high', 'Price, high to low']];
+const filterable = brands.length > 1 || priced;
 ---
 
 {failed && <p class="notice">We couldn’t load the products. Refresh the page to try again.</p>}
 {!failed && sorted.length === 0 && <p class="notice">There’s nothing on this shelf yet. <a href="/shop">See everything</a>.</p>}
-{products.length > 0 && (
-  <form class="sort" method="get">
-    <p>{sorted.length} {sorted.length === 1 ? 'item' : 'items'}</p>
-    {brands.length > 1 && (
-      <label>
-        Brand
-        <select name="brand">
-          <option value="">All brands</option>
-          {brands.map(({ name }) => <option value={name} selected={name === chosen}>{name}</option>)}
-        </select>
-      </label>
-    )}
-    {priced && (
-      <label>
-        Sort by
-        <select name="sort">
-          <option value="new" selected={sort === 'new'}>Newest</option>
-          <option value="low" selected={sort === 'low'}>Price, low to high</option>
-          <option value="high" selected={sort === 'high'}>Price, high to low</option>
-        </select>
-      </label>
-    )}
-    {(priced || brands.length > 1) && <button type="submit">Apply</button>}
-  </form>
-)}
-<ProductGrid products={sorted} />
+<div class:list={['listing', { plain: !filterable }]}>
+  <div>
+    {products.length > 0 && <p class="count">{sorted.length} {sorted.length === 1 ? 'item' : 'items'}</p>}
+    <ProductGrid products={sorted} />
+  </div>
+  {filterable && (
+    <aside class="filters" aria-label="Filters">
+      {brands.length > 1 && (
+        <nav aria-labelledby="filter-brand">
+          <h2 id="filter-brand">Brand</h2>
+          {brandChoices.map(({ name, value, count }) => (
+            <a href={link('brand', value)} aria-current={value === chosen ? 'true' : undefined} rel="nofollow">
+              {name} <small>{count}</small>
+            </a>
+          ))}
+        </nav>
+      )}
+      {priced && (
+        <nav aria-labelledby="filter-sort">
+          <h2 id="filter-sort">Sort by</h2>
+          {sortChoices.map(([value, label]) => (
+            <a href={link('sort', value === 'new' ? '' : value)} aria-current={value === sort ? 'true' : undefined} rel="nofollow">{label}</a>
+          ))}
+        </nav>
+      )}
+    </aside>
+  )}
+</div>
