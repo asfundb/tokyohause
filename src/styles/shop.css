@@ -39,10 +39,17 @@ main h2 { margin-bottom: 1.75rem; }
 .button:hover { background: var(--rule-deep); }
 
 /* Home */
-main > .hero { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3rem; padding-top: 3.5rem; }
-.hero h1 { font-size: clamp(2.4rem, 5vw, 4rem); max-width: 12ch; }
-.hero p { margin-top: 1.25rem; max-width: 28rem; color: var(--soft); }
-.hero .sheet figcaption { margin-left: auto; }
+main > .hero { display: grid; grid-template-columns: 1fr 1.35fr; align-items: center; gap: clamp(2rem, 4vw, 4rem); padding-top: 2.5rem; }
+.hero h1 { font-size: clamp(2.4rem, 4.4vw, 3.75rem); max-width: 12ch; }
+.pitch > p { margin-top: 1.25rem; max-width: 28rem; color: var(--soft); }
+.showcase { display: flex; align-items: stretch; gap: 1rem; }
+.photo { position: relative; flex: 1; min-width: 0; border: 1px solid var(--rule); }
+.photo img { display: block; width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; }
+.photo span { position: absolute; left: 0; bottom: 0; padding: 0.5rem 0.9rem; background: var(--paper); border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); font-size: 0.875rem; }
+.showcase .sheet { flex: none; display: flex; --cell: clamp(1.5rem, 2.6vw, 2.4rem); }
+.showcase .columns { flex: 1; align-items: center; }
+.showcase .seal { left: 50%; bottom: calc(var(--cell) * 0.4); width: calc(var(--cell) * 1.4); margin-left: calc(var(--cell) * -0.7); font-size: calc(var(--cell) * 0.5); }
+.showcase figcaption { margin: 0; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin-top: 2rem; }
 
 .tiles { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
@@ -70,6 +77,7 @@ main > .about { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 2.5
 .about h2 { grid-column: 1 / -1; }
 .about div { border-top: 1px solid var(--rule); padding-top: 1rem; }
 .about p { color: var(--soft); }
+.about span { display: block; margin-bottom: 0.75rem; font: 500 2.75rem/1 var(--mincho); color: var(--rule-deep); }
 .news { display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem; align-items: start; }
 .news h2 { margin-bottom: 0.5rem; }
 .news p { color: var(--soft); }
@@ -133,7 +141,8 @@ main button.link { flex: 0; background: none; color: var(--soft); padding: 0; fo
   .wordmark { grid-row: 1; font-size: 1.3rem; }
   .tools { grid-row: 1; gap: 0.75rem; font-size: 0.875rem; }
   main > .hero, main > .feature, .news, .product { grid-template-columns: 1fr; }
-  .hero .sheet { justify-self: center; --cell: min((100vw - 4rem) / 11.4, 2.5rem); }
+  .showcase .sheet { --cell: 1.5rem; }
+  .photo span { font-size: 0.75rem; padding: 0.35rem 0.6rem; }
   .tiles { grid-template-columns: repeat(3, 1fr); }
   .grid { grid-template-columns: repeat(2, 1fr); }
   .feature .grid { grid-template-columns: repeat(2, 1fr); }
@@ -147,6 +156,7 @@ main button.link { flex: 0; background: none; color: var(--soft); padding: 0; fo
   .wordmark { font-size: 1.1rem; }
   .wordmark span { letter-spacing: 0.25em; }
   .tiles { grid-template-columns: repeat(2, 1fr); }
+  .showcase .sheet { display: none; }
   .lines li { grid-template-columns: 5rem 1fr; }
   .lines li > p { grid-column: 2; }
   .sort > p { display: none; }

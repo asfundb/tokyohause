@@ -1,7 +1,8 @@
 ---
 // A sheet of genkō yōshi (Japanese manuscript paper), written right to left.
 const ROWS = 12;
-const lines = ['　　　東京ハウス', '　紙とペンと、', '小さな喜び。', '　毎日の机に', 'よい文房具を。', '', '', ''];
+// Three columns beside the home page photograph.
+const lines = ['　東京ハウス', '紙とペンと、', '小さな喜び。'];
 
 let order = 0;
 const columns = lines.map((line) => {
@@ -17,7 +18,6 @@ const columns = lines.map((line) => {
   <div class="columns" lang="ja" aria-hidden="true">
     {columns.map((cells, index) => (
       <>
-        {index === 4 && <div class="fold"><i></i></div>}
         <div class="column">
           {cells.map((cell) => (
             <span class="cell">{cell.char && <b style={`--i:${cell.order}`}>{cell.char}</b>}</span>
@@ -28,7 +28,7 @@ const columns = lines.map((line) => {
     <span class="seal"><span>東京</span></span>
   </div>
   <figcaption>
-    <span lang="ja" class="sr">東京ハウス。紙とペンと、小さな喜び。毎日の机によい文房具を。</span>
-    Tokyo House. Paper, pens and small joys. Good stationery for the everyday desk.
+    <span lang="ja" class="sr">東京ハウス。紙とペンと、小さな喜び。</span>
+    <span class="sr">Tokyo House. Paper, pens and small joys.</span>
   </figcaption>
 </figure>

@@ -4,7 +4,7 @@ import Manuscript from '../components/Manuscript.astro';
 import ProductGrid from '../components/ProductGrid.astro';
 import Signup from '../components/Signup.astro';
 import { categories } from '../lib/categories';
-import { getCategoryProducts, getProducts, imageAt, type ProductSummary } from '../lib/shopify';
+import { formatMoney, getCategoryProducts, getProducts, imageAt, type ProductSummary } from '../lib/shopify';
 
 export const prerender = false;
 
@@ -20,16 +20,24 @@ const [products, ...shelves] = await Promise.all([
 ]);
 const shelf = (handle: string) => shelves[categories.findIndex((category) => category.handle === handle)] ?? [];
 
-const newest = products.slice(0, 4);
-const letters = shelf('paper').slice(0, 3);
-const small = [...products]
-  .sort((a, b) => Number(a.priceRange.minVariantPrice.amount) - Number(b.priceRange.minVariantPrice.amount))
-  .slice(0, 4);
+// Each product appears once on this page, so the sections don't repeat each other.
+const used = new Set<string>();
+const take = (list: ProductSummary[], count: number) => {
+  const picked = list.filter((product) => !used.has(product.handle)).slice(0, count);
+  picked.forEach((product) => used.add(product.handle));
+  return picked;
+};
+const price = (product: ProductSummary) => Number(product.priceRange.minVariantPrice.amount);
+
+const [featured] = take([...shelf('notebooks').filter((product) => product.productType.includes('Planner')), ...products], 1);
+const letters = take(shelf('paper'), 3);
+const newest = take(products, 4);
+const small = take([...products].sort((a, b) => price(a) - price(b)), 4);
 ---
 
 <Shop>
   <section class="hero">
-    <div>
+    <div class="pitch">
       <h1>Good paper, good pens, a quieter desk.</h1>
       <p>Japanese stationery chosen for daily use: notebooks, pens, washi tape and the small tools around them.</p>
       <div class="actions">
@@ -37,8 +45,23 @@ const small = [...products]
         <a href="/collections/notebooks">Browse notebooks</a>
       </div>
     </div>
-    <Manuscript />
+    <div class="showcase">
+      {featured?.featuredImage && (
+        <a class="photo" href={`/shop/${featured.handle}`}>
+          <img src={imageAt(featured.featuredImage.url, 1100)} alt={featured.title} width="1100" height="1100" fetchpriority="high" />
+          <span>{featured.title}, {formatMoney(featured.priceRange.minVariantPrice)}</span>
+        </a>
+      )}
+      <Manuscript />
+    </div>
   </section>
+
+  {newest.length > 0 && (
+    <section aria-labelledby="new-in">
+      <div class="heading"><h2 id="new-in">New in</h2><a href="/shop">See everything</a></div>
+      <ProductGrid products={newest} />
+    </section>
+  )}
 
   <section aria-labelledby="by-category">
     <h2 id="by-category">Shop by category</h2>
@@ -59,13 +82,6 @@ const small = [...products]
       })}
     </ul>
   </section>
-
-  {newest.length > 0 && (
-    <section aria-labelledby="new-in">
-      <div class="heading"><h2 id="new-in">New in</h2><a href="/shop">See everything</a></div>
-      <ProductGrid products={newest} />
-    </section>
-  )}
 
   {letters.length > 0 && (
     <section class="feature" aria-labelledby="letters">
@@ -91,14 +107,17 @@ const small = [...products]
   <section class="about" aria-labelledby="about">
     <h2 id="about">Why Japanese stationery</h2>
     <div>
+      <span lang="ja" aria-hidden="true">紙</span>
       <h3>Paper that takes ink well</h3>
       <p>Smooth sheets that let a fine pen glide and keep its line.</p>
     </div>
     <div>
+      <span lang="ja" aria-hidden="true">具</span>
       <h3>Tools made to be used</h3>
       <p>Simple shapes, considered details and nothing you don’t need.</p>
     </div>
     <div>
+      <span lang="ja" aria-hidden="true">喜</span>
       <h3>Joy in small things</h3>
       <p>A strip of tape or a new pen can change how a working day feels.</p>
     </div>
