@@ -137,12 +137,16 @@ document.addEventListener('click', (event) => {
     const input = find<HTMLInputElement>('input', step.parentElement!)!;
     input.value = String(Math.min(Number(input.max || 99), Math.max(Number(input.min || 0), Number(input.value) + Number(step.dataset.step))));
     limit(step.parentElement!);
+    if (drawer?.contains(step)) input.form!.requestSubmit();
     return;
   }
 
   const link = target.closest<HTMLAnchorElement>('a[href]');
   if (!link || !plainClick(event) || link.target || link.origin !== location.origin) return;
-  if (link.closest('.option')) {
+  if (drawer && link.pathname === '/cart' && !link.search && !onBasketPage()) {
+    event.preventDefault();
+    show();
+  } else if (link.closest('.option')) {
     event.preventDefault();
     choose(link);
   } else if (link.closest('.filters, .sort') && link.pathname === location.pathname) {
@@ -198,27 +202,103 @@ document.addEventListener('input', (event) => {
 });
 enhanceSteppers();
 
+// The basket slides out over the page. It shows what /cart renders, so the two never differ,
+// and /cart still works on its own without JavaScript.
+const drawer = find<HTMLDialogElement>('.drawer');
+const tray = drawer && find('.drawer-body', drawer);
+const onBasketPage = () => location.pathname === '/cart';
+const loading = () => Object.assign(document.createElement('p'), { className: 'notice', textContent: 'Loading your basket' });
+
+function recount(page: Document) {
+  const next = find('.tools a[href="/cart"]', page)?.textContent;
+  const basket = find('.tools a[href="/cart"]');
+  if (!next || !basket || basket.textContent === next) return;
+  basket.textContent = next;
+  basket.classList.remove('bump');
+  requestAnimationFrame(() => basket.classList.add('bump'));
+}
+function fill(page: Document) {
+  tray!.replaceChildren(...find('[data-basket]', page)!.childNodes);
+  recount(page);
+  enhanceSteppers();
+}
+function open() {
+  if (drawer!.open) return;
+  find<HTMLDetailsElement>('details.menu')?.removeAttribute('open');
+  drawer!.showModal();
+}
+let opened = 0;
+async function show() {
+  const request = ++opened;
+  tray!.replaceChildren(loading());
+  open();
+  try {
+    const page = await fetchPage('/cart');
+    if (request === opened) fill(page);
+  } catch {
+    location.href = '/cart';
+  }
+}
+
+// Changing a quantity or removing a line, without leaving the drawer.
+async function change(form: HTMLFormElement) {
+  if (tray!.getAttribute('aria-busy')) return;
+  const line = form.closest('li')!;
+  const data = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
+  const id = data.get('lineId')!;
+  const wanted = Number(data.get('quantity'));
+  tray!.setAttribute('aria-busy', 'true');
+  if (!wanted && !calm.matches) line.classList.add('leaving');
+  try {
+    const response = await fetch(form.action, { method: 'POST', body: data });
+    if (!response.ok) throw new Error(`${response.status}`);
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const focus = document.activeElement?.getAttribute('aria-label');
+    fill(page);
+    const input = find<HTMLInputElement>(`input[value="${CSS.escape(id)}"] ~ label input`, tray!);
+    // Shopify gives what it has in stock, which can be fewer than asked for.
+    const got = Number(input?.value ?? 0);
+    if (wanted && input && got < wanted) {
+      const note = Object.assign(document.createElement('p'), { className: 'short', textContent: `Only ${got} in stock.` });
+      input.closest('li > div')!.append(note);
+      announce(note.textContent!);
+    } else {
+      announce('Basket updated');
+    }
+    const again = focus && input ? find<HTMLButtonElement>(`button[aria-label="${focus}"]:not(:disabled)`, input.closest('li')!) : null;
+    (again ?? input ?? find<HTMLButtonElement>('.close', drawer!))?.focus({ preventScroll: true });
+  } catch {
+    location.href = '/cart?error=1';
+  } finally {
+    tray!.removeAttribute('aria-busy');
+  }
+}
+
+drawer?.addEventListener('click', (event) => {
+  // A click on the dialog itself is a click on the dimmed page beside it.
+  if (event.target === drawer || (event.target as Element).closest('.close')) drawer.close();
+});
+drawer?.addEventListener('change', (event) => {
+  (event.target as HTMLInputElement).form?.requestSubmit();
+});
+addEventListener('pageshow', () => drawer?.close());
+
 // Adding to the basket happens without leaving the page.
 async function add(form: HTMLFormElement, button: HTMLButtonElement) {
   const text = button.textContent;
   button.setAttribute('aria-busy', 'true');
   button.disabled = true;
   button.textContent = 'Adding';
-  form.querySelector('.done, .status')?.remove();
+  form.querySelector('.status')?.remove();
   try {
     const response = await fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form) as unknown as Record<string, string>) });
     if (!response.ok || new URL(response.url).searchParams.has('error')) throw new Error('basket');
     const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-    const count = find('.tools a[href="/cart"]', page)?.textContent;
-    const basket = find('.tools a[href="/cart"]');
-    if (count && basket) {
-      basket.textContent = count;
-      basket.classList.remove('bump');
-      requestAnimationFrame(() => basket.classList.add('bump'));
-    }
-    const done = Object.assign(document.createElement('p'), { className: 'done' });
-    done.append('Added to your basket. ', Object.assign(document.createElement('a'), { href: '/cart', textContent: 'View basket' }));
-    form.append(done);
+    opened++;
+    fill(page);
+    button.textContent = text;
+    button.disabled = false;
+    open();
     announce('Added to your basket');
   } catch {
     const problem = Object.assign(document.createElement('p'), { className: 'status', textContent: 'We couldn’t add that. Please try again.' });
@@ -239,6 +319,11 @@ document.addEventListener('submit', (event) => {
   if (form.matches('.buy')) {
     event.preventDefault();
     add(form, button);
+    return;
+  }
+  if (drawer?.contains(form)) {
+    event.preventDefault();
+    change(form);
     return;
   }
   // Basket changes: show that the press registered, and slide a removed line away first.

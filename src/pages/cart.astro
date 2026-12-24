@@ -22,40 +22,42 @@ const lines = cart?.lines.nodes ?? [];
 
 <Shop title="Basket" count={cart?.totalQuantity ?? 0}>
   <h1>Basket</h1>
-  {failed && <p class="notice" role="alert">We couldn’t update your basket. Please try again.</p>}
-  {lines.length === 0 ? (
-    !failed && <p class="notice">Your basket is empty. <a href="/shop">Browse the shop</a>.</p>
-  ) : (
-    <>
-      <ul class="lines">
-        {lines.map((line) => (
-          <li>
-            <div class="frame">
-              {line.merchandise.image && <img src={imageAt(line.merchandise.image.url, 200)} alt="" width="200" height="200" />}
-            </div>
-            <div>
-              <h3><a href={`/shop/${line.merchandise.product.handle}`}>{line.merchandise.product.title}</a></h3>
-              {line.merchandise.title !== 'Default Title' && <p>{line.merchandise.title}</p>}
-              <form action="/api/cart" method="post" class="quantity">
-                <input type="hidden" name="lineId" value={line.id} />
-                <label>Quantity <input type="number" name="quantity" value={line.quantity} min="0" max="99" required /></label>
-                <button type="submit">Update</button>
-              </form>
-              <form action="/api/cart" method="post">
-                <input type="hidden" name="lineId" value={line.id} />
-                <input type="hidden" name="quantity" value="0" />
-                <button type="submit" class="link">Remove</button>
-              </form>
-            </div>
-            <p>{formatMoney(line.cost.totalAmount)}</p>
-          </li>
-        ))}
-      </ul>
-      <div class="total">
-        <p>Subtotal <strong>{formatMoney(cart!.cost.subtotalAmount)}</strong></p>
-        <p class="small">Delivery and taxes are worked out at checkout.</p>
-        <a class="checkout" href={cart!.checkoutUrl}>Go to checkout</a>
-      </div>
-    </>
-  )}
+  <div data-basket>
+    {failed && <p class="notice" role="alert">We couldn’t update your basket. Please try again.</p>}
+    {lines.length === 0 ? (
+      !failed && <p class="notice">Your basket is empty. <a href="/shop">Browse the shop</a>.</p>
+    ) : (
+      <>
+        <ul class="lines">
+          {lines.map((line) => (
+            <li>
+              <div class="frame">
+                {line.merchandise.image && <img src={imageAt(line.merchandise.image.url, 200)} alt="" width="200" height="200" />}
+              </div>
+              <div>
+                <h3><a href={`/shop/${line.merchandise.product.handle}`}>{line.merchandise.product.title}</a></h3>
+                {line.merchandise.title !== 'Default Title' && <p>{line.merchandise.title}</p>}
+                <form action="/api/cart" method="post" class="quantity">
+                  <input type="hidden" name="lineId" value={line.id} />
+                  <label>Quantity <input type="number" name="quantity" value={line.quantity} min="0" max="99" required /></label>
+                  <button type="submit">Update</button>
+                </form>
+                <form action="/api/cart" method="post">
+                  <input type="hidden" name="lineId" value={line.id} />
+                  <input type="hidden" name="quantity" value="0" />
+                  <button type="submit" class="link">Remove</button>
+                </form>
+              </div>
+              <p>{formatMoney(line.cost.totalAmount)}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="total">
+          <p>Subtotal <strong>{formatMoney(cart!.cost.subtotalAmount)}</strong></p>
+          <p class="small">Delivery and taxes are worked out at checkout.</p>
+          <a class="checkout" href={cart!.checkoutUrl}>Go to checkout</a>
+        </div>
+      </>
+    )}
+  </div>
 </Shop>

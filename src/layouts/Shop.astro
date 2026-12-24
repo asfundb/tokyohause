@@ -98,7 +98,16 @@ const term = Astro.url.searchParams.get('q') ?? '';
         {links.map((link) => <a href={link.href} aria-current={current(link.href)}>{link.title}</a>)}
       </nav>
     </header>
-    <main id="main" class="wrap"><slot /></main>
+    <main id="main" class="wrap">
+      <slot />
+      <dialog class="drawer" aria-labelledby="drawer-title">
+        <div class="drawer-head">
+          <h2 id="drawer-title">Basket</h2>
+          <button type="button" class="close">Close</button>
+        </div>
+        <div class="drawer-body"></div>
+      </dialog>
+    </main>
     <footer class="foot">
       <div class="wrap">
         <div>
