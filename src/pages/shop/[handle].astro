@@ -32,8 +32,10 @@ const available = variants.filter((variant) => variant.availableForSale);
     <div>
       <p class="brand"><a href={`/brands/${brandSlug(product.vendor)}`}>{product.vendor}</a></p>
       <h1>{product.title}</h1>
-      <p class="price">{formatMoney((available[0] ?? variants[0]).price)}</p>
-      {available.length ? (
+      <p class="price">{variants.length ? formatMoney((available[0] ?? variants[0]).price) : 'Price to come'}</p>
+      {!variants.length ? (
+        <p class="notice">Not on sale yet.</p>
+      ) : available.length ? (
         <form action="/api/cart" method="post" class="buy">
           {variants.length > 1 ? (
             <label>

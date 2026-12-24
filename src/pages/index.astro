@@ -29,12 +29,13 @@ const take = (list: ProductSummary[], count: number) => {
   picked.forEach((product) => used.add(product.handle));
   return picked;
 };
-const price = (product: ProductSummary) => Number(product.priceRange.minVariantPrice.amount);
+const price = (product: ProductSummary) => Number(product.priceRange?.minVariantPrice.amount ?? 0);
 
-const [featured] = take([...shelf('notebooks').filter((product) => product.productType.includes('Planner')), ...products], 1);
+const [featured] = take([...shelf('notebooks').filter((product) => /Planner|Leather/.test(product.productType)), ...products], 1);
 const letters = take(shelf('paper'), 3);
 const newest = take(products, 4);
-const small = take([...products].sort((a, b) => price(a) - price(b)), 4);
+// Without prices there is no way to tell which gifts are small.
+const small = take(products.filter((product) => product.priceRange).sort((a, b) => price(a) - price(b)), 4);
 const brands = listBrands(products);
 ---
 
@@ -52,7 +53,7 @@ const brands = listBrands(products);
       {featured?.featuredImage && (
         <a class="photo" href={`/shop/${featured.handle}`}>
           <img src={imageAt(featured.featuredImage.url, 1100)} alt={featured.title} width="1100" height="1100" fetchpriority="high" />
-          <span>{featured.title}, {formatMoney(featured.priceRange.minVariantPrice)}</span>
+          <span>{featured.title}{featured.priceRange && `, ${formatMoney(featured.priceRange.minVariantPrice)}`}</span>
         </a>
       )}
       <Manuscript />

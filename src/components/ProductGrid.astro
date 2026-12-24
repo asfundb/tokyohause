@@ -18,8 +18,12 @@ const { products } = Astro.props;
         <h3>{product.title}</h3>
         <p class="type">{product.productType}</p>
         <p>
-          {product.priceRange.minVariantPrice.amount !== product.priceRange.maxVariantPrice.amount && 'From '}
-          {formatMoney(product.priceRange.minVariantPrice)}
+          {!product.priceRange ? 'Price to come' : (
+            <>
+              {product.priceRange.minVariantPrice.amount !== product.priceRange.maxVariantPrice.amount && 'From '}
+              {formatMoney(product.priceRange.minVariantPrice)}
+            </>
+          )}
         </p>
       </a>
     </li>

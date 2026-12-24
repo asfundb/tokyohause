@@ -1,11 +1,13 @@
 import { brandSearchKey, demoBrands } from './brands';
 import { categories } from './categories';
+import { localProducts } from './local-catalogue';
 import { SHOPIFY_PRIVATE_TOKEN, SHOPIFY_STORE_DOMAIN } from 'astro:env/server';
 
 const API_VERSION = '2026-10';
 const DEMO_DOMAIN = 'snacks-and-stationery-murmure.mock.shop';
 
 export const isDemo = !SHOPIFY_STORE_DOMAIN;
+const useLocal = isDemo && localProducts.length > 0;
 // The demo catalogue also sells snacks, so only its stationery is shown.
 const demoTypes = new Set(categories.flatMap((category) => category.demoTypes));
 const withBrand = <T extends ProductSummary>(product: T): T => {
@@ -25,7 +27,8 @@ export type ProductSummary = {
   vendor: string;
   createdAt: string;
   featuredImage: Image | null;
-  priceRange: { minVariantPrice: Money; maxVariantPrice: Money };
+  // Null for a listing that has no price yet.
+  priceRange: { minVariantPrice: Money; maxVariantPrice: Money } | null;
 };
 export type Variant = { id: string; title: string; availableForSale: boolean; price: Money };
 export type Product = ProductSummary & { description: string; variants: { nodes: Variant[] } };
@@ -69,6 +72,7 @@ const CART = `id checkoutUrl totalQuantity cost { subtotalAmount { ${MONEY} } }
 
 /** Every product, newest first. */
 export async function getProducts(): Promise<ProductSummary[]> {
+  if (useLocal) return localProducts;
   const all: ProductSummary[] = [];
   let after: string | null = null;
   // Shopify returns at most 250 at a time. Twenty pages covers 5,000 products.
@@ -96,6 +100,13 @@ export async function getCategoryProducts(handle: string): Promise<ProductSummar
 }
 
 export async function searchProducts(term: string): Promise<ProductSummary[]> {
+  if (useLocal) {
+    const words = brandSearchKey(term).split(/\s+/).filter(Boolean);
+    return localProducts.filter((product) => {
+      const text = brandSearchKey(`${product.vendor} ${product.title} ${product.productType}`);
+      return words.every((word) => text.includes(word));
+    });
+  }
   const [data, all] = await Promise.all([
     storefront<{ search: { nodes: ProductSummary[] } }>(
       `query($term: String!) { search(query: $term, types: PRODUCT, first: 50) { nodes { ... on Product { ${SUMMARY} } } } }`,
@@ -110,6 +121,7 @@ export async function searchProducts(term: string): Promise<ProductSummary[]> {
 }
 
 export async function getProduct(handle: string): Promise<Product | null> {
+  if (useLocal) return localProducts.find((product) => product.handle === handle) ?? null;
   const data = await storefront<{ product: Product | null }>(
     `query($handle: String!) { product(handle: $handle) { ${SUMMARY} description
       variants(first: 100) { nodes { id title availableForSale price { ${MONEY} } } } } }`,
@@ -158,6 +170,7 @@ export const formatMoney = ({ amount, currencyCode }: Money) =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency: currencyCode }).format(Number(amount));
 
 export const imageAt = (url: string, width: number) => {
+  if (url.startsWith('/')) return url;
   const sized = new URL(url);
   sized.searchParams.set('width', String(width));
   return sized.href;

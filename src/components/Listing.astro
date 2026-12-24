@@ -11,7 +11,8 @@ const brands = listBrands(products);
 const chosen = Astro.url.searchParams.get('brand') ?? '';
 
 const sort = Astro.url.searchParams.get('sort') ?? 'new';
-const price = (product: ProductSummary) => Number(product.priceRange.minVariantPrice.amount);
+const price = (product: ProductSummary) => Number(product.priceRange?.minVariantPrice.amount ?? 0);
+const priced = products.some((product) => product.priceRange);
 const sorted = products.filter((product) => !chosen || product.vendor === chosen);
 if (sort === 'low') sorted.sort((a, b) => price(a) - price(b));
 if (sort === 'high') sorted.sort((a, b) => price(b) - price(a));
@@ -31,15 +32,17 @@ if (sort === 'high') sorted.sort((a, b) => price(b) - price(a));
         </select>
       </label>
     )}
-    <label>
-      Sort by
-      <select name="sort">
-        <option value="new" selected={sort === 'new'}>Newest</option>
-        <option value="low" selected={sort === 'low'}>Price, low to high</option>
-        <option value="high" selected={sort === 'high'}>Price, high to low</option>
-      </select>
-    </label>
-    <button type="submit">Apply</button>
+    {priced && (
+      <label>
+        Sort by
+        <select name="sort">
+          <option value="new" selected={sort === 'new'}>Newest</option>
+          <option value="low" selected={sort === 'low'}>Price, low to high</option>
+          <option value="high" selected={sort === 'high'}>Price, high to low</option>
+        </select>
+      </label>
+    )}
+    {(priced || brands.length > 1) && <button type="submit">Apply</button>}
   </form>
 )}
 <ProductGrid products={sorted} />

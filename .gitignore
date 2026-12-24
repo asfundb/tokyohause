@@ -3,3 +3,6 @@ dist
 .astro
 .env
 *.csv
+# Supplier photos and product list: kept on this computer only
+public/catalogue/
+src/data/catalogue.local.json

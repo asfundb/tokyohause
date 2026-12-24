@@ -205,3 +205,6 @@ mark { background: #fff1b8; color: var(--sumi); padding: 0 0.2em; }
 }
 /* The MD mark is nearly square, so it needs more height to read at the same size. */
 .brand-logo[alt="MD Paper"] { max-height: 4.5rem; }
+
+/* Cut-out product photos are shown whole in the category tiles. */
+.tiles img[src^="/catalogue/"] { object-fit: contain; }
