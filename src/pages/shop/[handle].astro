@@ -1,0 +1,49 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import { formatMoney, getProduct, imageAt } from '../../lib/shopify';
+
+export const prerender = false;
+
+const product = await getProduct(Astro.params.handle!);
+if (!product) return new Response('Product not found', { status: 404 });
+
+const variants = product.variants.nodes;
+const available = variants.filter((variant) => variant.availableForSale);
+---
+
+<Shop title={product.title}>
+  <article class="product">
+    <div class="frame">
+      {product.featuredImage && (
+        <img src={imageAt(product.featuredImage.url, 1100)} alt={product.featuredImage.altText ?? product.title} width="1100" height="1100" />
+      )}
+    </div>
+    <div>
+      <h1>{product.title}</h1>
+      <p class="price">{formatMoney((available[0] ?? variants[0]).price)}</p>
+      {available.length ? (
+        <form action="/api/cart" method="post" class="buy">
+          {variants.length > 1 ? (
+            <label>
+              Option
+              <select name="variantId">
+                {variants.map((variant) => (
+                  <option value={variant.id} disabled={!variant.availableForSale}>
+                    {variant.title}, {formatMoney(variant.price)}{!variant.availableForSale && ' (sold out)'}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <input type="hidden" name="variantId" value={available[0].id} />
+          )}
+          <label>Quantity <input type="number" name="quantity" value="1" min="1" max="99" required /></label>
+          <button type="submit">Add to basket</button>
+        </form>
+      ) : (
+        <p class="notice">Sold out</p>
+      )}
+      <p class="description">{product.description}</p>
+    </div>
+  </article>
+</Shop>

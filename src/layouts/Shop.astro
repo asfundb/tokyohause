@@ -1,0 +1,40 @@
+---
+import '@fontsource/shippori-mincho/500.css';
+import '@fontsource/zen-kaku-gothic-new/400.css';
+import '@fontsource/zen-kaku-gothic-new/700.css';
+import '../styles/global.css';
+import '../styles/shop.css';
+import { CART_COOKIE, getCart, isDemo } from '../lib/shopify';
+
+interface Props { title: string; count?: number }
+
+const { title } = Astro.props;
+let { count } = Astro.props;
+const cartId = Astro.cookies.get(CART_COOKIE)?.value;
+if (count === undefined && cartId) {
+  count = (await getCart(cartId).catch(() => null))?.totalQuantity;
+}
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | tokyohause</title>
+    {isDemo && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#fbfbf7" />
+  </head>
+  <body>
+    {isDemo && <p class="demo">Demo shop. These are sample products and nothing can be bought.</p>}
+    <div class="shop">
+      <header class="bar">
+        <a class="wordmark" href="/shop">tokyohause</a>
+        <a href="/cart">Basket ({count ?? 0})</a>
+      </header>
+      <main><slot /></main>
+      <footer>© {new Date().getFullYear()} tokyohause</footer>
+    </div>
+  </body>
+</html>

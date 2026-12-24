@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import node from '@astrojs/node';
 
 export default defineConfig({
@@ -10,6 +10,14 @@ export default defineConfig({
     allowedDomains: [{ hostname: 'tokyohause.com' }, { hostname: 'www.tokyohause.com' }],
   },
   devToolbar: { enabled: false },
+  env: {
+    schema: {
+      // Leave these unset to use the demo catalogue.
+      SHOPIFY_STORE_DOMAIN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SHOPIFY_PRIVATE_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SHOPIFY_COLLECTION: envField.string({ context: 'server', access: 'secret', optional: true }),
+    },
+  },
   // Listen on all interfaces so the host's proxy can reach the app.
   server: { host: true },
 });

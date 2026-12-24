@@ -1,0 +1,45 @@
+.shop { max-width: 76rem; margin: 0 auto; padding: 0 clamp(1.25rem, 5vw, 4rem); }
+.shop a { color: inherit; }
+.demo { background: var(--wash); text-align: center; font-size: 0.875rem; padding: 0.4rem 1rem; }
+.bar { display: flex; justify-content: space-between; align-items: center; padding: 1.75rem 0; border-bottom: 1px solid var(--rule); }
+.bar .wordmark { margin: 0; text-decoration: none; }
+.shop main { min-height: 60vh; padding: 3rem 0 4rem; }
+.shop h1 { font-size: clamp(2rem, 4vw, 2.75rem); margin-bottom: 2rem; }
+.shop h2 { font: 700 1rem/1.4 var(--gothic); }
+.notice { color: var(--soft); margin-bottom: 1.5rem; }
+
+.frame { aspect-ratio: 1; border: 1px solid var(--rule); background: #fff; overflow: hidden; }
+.frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 2.5rem 1.5rem; }
+.grid a { text-decoration: none; display: block; }
+.grid h2 { margin-top: 0.75rem; }
+.grid a:hover h2 { text-decoration: underline; text-underline-offset: 0.2em; }
+.grid p { color: var(--soft); }
+
+.product { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
+.product h1 { margin-bottom: 0.75rem; }
+.price { font-size: 1.25rem; }
+.buy { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin: 1.5rem 0 2rem; }
+.shop label { margin: 0; }
+.shop select, .shop input[type='number'] { display: block; font: inherit; padding: 0.7rem; border: 1px solid var(--rule-deep); border-radius: 0; background: #fff; color: var(--sumi); }
+.shop input[type='number'] { width: 5.5rem; }
+.buy button { flex: 1 1 12rem; }
+.description { color: var(--soft); max-width: 34rem; white-space: pre-line; }
+
+.lines { list-style: none; }
+.lines li { display: grid; grid-template-columns: 7rem 1fr auto; gap: 1.25rem; padding: 1.5rem 0; border-bottom: 1px solid var(--rule); align-items: start; }
+.quantity { display: flex; align-items: end; gap: 0.75rem; margin: 0.75rem 0 0.5rem; }
+.quantity button { flex: 0 0 auto; }
+.shop button.link { flex: 0; background: none; color: var(--soft); padding: 0; font-weight: 400; text-decoration: underline; }
+.total { margin: 2rem 0 0 auto; max-width: 20rem; text-align: right; }
+.total strong { margin-left: 1rem; font-size: 1.25rem; }
+.shop a.checkout { display: block; margin-top: 1.25rem; padding: 0.9rem; text-align: center; background: var(--sumi); color: var(--paper); font-weight: 700; text-decoration: none; }
+.shop a.checkout:hover { background: var(--rule-deep); }
+.shop footer { border-top: 1px solid var(--rule); }
+
+@media (max-width: 700px) {
+  .product { grid-template-columns: 1fr; }
+  .lines li { grid-template-columns: 5rem 1fr; }
+  .lines li > p { grid-column: 2; }
+}
