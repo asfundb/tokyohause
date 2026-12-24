@@ -23,10 +23,11 @@ const intro = brandIntros[Astro.params.slug!];
 ---
 
 <Shop title={name} description={intro?.short}>
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><a href="/brands">Brands</a></nav>
-  <header class="brand-head">
-    <h1><BrandLogo name={name} /></h1>
-    {intro && <p>{intro.long}</p>}
-  </header>
-  <Listing products={products} failed={failed} />
+  <Listing products={products} failed={failed}>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><a href="/brands">Brands</a></nav>
+    <header class="brand-head">
+      <h1><BrandLogo name={name} /></h1>
+      {intro && <p>{intro.long}</p>}
+    </header>
+  </Listing>
 </Shop>

@@ -21,6 +21,11 @@ try {
 ---
 
 <Shop title={category.title}>
-  <div class="title"><h1>{category.title}</h1><span lang="ja">{category.ja}</span></div>
-  <Listing products={products} failed={failed} />
+  <Listing products={products} failed={failed}>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>{category.title}</span></nav>
+    <header class="shelf-head">
+      <div><h1>{category.title}</h1><p lang="ja">{category.ja}</p></div>
+      <p>{category.intro}</p>
+    </header>
+  </Listing>
 </Shop>

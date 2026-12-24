@@ -17,6 +17,11 @@ try {
 ---
 
 <Shop title="New in">
-  <div class="title"><h1>New in</h1><span lang="ja">新着</span></div>
-  <Listing products={products} failed={failed} />
+  <Listing products={products} failed={failed}>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>New in</span></nav>
+    <header class="shelf-head">
+      <div><h1>New in</h1><p lang="ja">新着</p></div>
+      <p>Japanese stationery for everyday use: notebooks, pens, paper and the small tools around them.</p>
+    </header>
+  </Listing>
 </Shop>

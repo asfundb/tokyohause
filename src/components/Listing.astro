@@ -1,7 +1,9 @@
 ---
-// A product list with a sort control, shared by the shop and category pages.
+// A product list with filters down the left, shared by the shop, category and brand pages.
+// Whatever the page passes in sits above the products as its heading.
 import ProductGrid from './ProductGrid.astro';
 import { listBrands } from '../lib/brands';
+import { categories } from '../lib/categories';
 import type { ProductSummary } from '../lib/shopify';
 
 interface Props { products: ProductSummary[]; failed: boolean }
@@ -26,36 +28,49 @@ const link = (key: 'brand' | 'sort', value: string) => {
 };
 const brandChoices = [{ name: 'All brands', value: '', count: products.length }, ...brands.map(({ name, count }) => ({ name, value: name, count }))];
 const sortChoices = [['new', 'Newest'], ['low', 'Price, low to high'], ['high', 'Price, high to low']];
-const filterable = brands.length > 1 || priced;
+const sortLabel = sortChoices.find(([value]) => value === sort)?.[1] ?? 'Newest';
+const shelves = [
+  { href: '/shop', title: 'View all' },
+  ...categories.map(({ handle, title }) => ({ href: `/collections/${handle}`, title })),
+];
 ---
 
-{failed && <p class="notice">We couldn’t load the products. Refresh the page to try again.</p>}
-{!failed && sorted.length === 0 && <p class="notice">There’s nothing on this shelf yet. <a href="/shop">See everything</a>.</p>}
-<div class:list={['listing', { plain: !filterable }]}>
+<div class="listing">
+  <aside class="filters" aria-label="Browse and filter">
+    <nav aria-labelledby="filter-shop">
+      <h2 id="filter-shop">Stationery</h2>
+      {shelves.map(({ href, title }) => <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{title}</a>)}
+    </nav>
+    {brands.length > 1 && (
+      <nav aria-labelledby="filter-brand">
+        <h2 id="filter-brand">Makers</h2>
+        {brandChoices.map(({ name, value, count }) => (
+          <a href={link('brand', value)} aria-current={value === chosen ? 'true' : undefined} rel="nofollow">
+            {name} <small>{count}</small>
+          </a>
+        ))}
+      </nav>
+    )}
+  </aside>
   <div>
-    {products.length > 0 && <p class="count">{sorted.length} {sorted.length === 1 ? 'item' : 'items'}</p>}
+    <slot />
+    {failed && <p class="notice">We couldn’t load the products. Refresh the page to try again.</p>}
+    {!failed && sorted.length === 0 && <p class="notice">There’s nothing on this shelf yet. <a href="/shop">See everything</a>.</p>}
+    {products.length > 0 && (
+      <div class="toolbar">
+        <p>{sorted.length} {sorted.length === 1 ? 'product' : 'products'}</p>
+        {priced && (
+          <details class="sort">
+            <summary>Sort by: <strong>{sortLabel}</strong></summary>
+            <div>
+              {sortChoices.map(([value, label]) => (
+                <a href={link('sort', value === 'new' ? '' : value)} aria-current={value === sort ? 'true' : undefined} rel="nofollow">{label}</a>
+              ))}
+            </div>
+          </details>
+        )}
+      </div>
+    )}
     <ProductGrid products={sorted} />
   </div>
-  {filterable && (
-    <aside class="filters" aria-label="Filters">
-      {brands.length > 1 && (
-        <nav aria-labelledby="filter-brand">
-          <h2 id="filter-brand">Brand</h2>
-          {brandChoices.map(({ name, value, count }) => (
-            <a href={link('brand', value)} aria-current={value === chosen ? 'true' : undefined} rel="nofollow">
-              {name} <small>{count}</small>
-            </a>
-          ))}
-        </nav>
-      )}
-      {priced && (
-        <nav aria-labelledby="filter-sort">
-          <h2 id="filter-sort">Sort by</h2>
-          {sortChoices.map(([value, label]) => (
-            <a href={link('sort', value === 'new' ? '' : value)} aria-current={value === sort ? 'true' : undefined} rel="nofollow">{label}</a>
-          ))}
-        </nav>
-      )}
-    </aside>
-  )}
 </div>
