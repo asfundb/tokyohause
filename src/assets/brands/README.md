@@ -13,7 +13,8 @@ brand's page address:
 ## Where the current files came from
 
 - `midori.svg`, `travelers-company.svg`: designphil.co.jp
+- `md-paper.svg`: designphil.co.jp (the MD Product logo)
 - `penco.png`: hightide.co.jp
 
 These are the owners' trademarks. Confirm you may use them, as a stockist,
-before publishing. `md-paper` has no file yet.
+before publishing.

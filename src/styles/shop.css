@@ -203,3 +203,5 @@ mark { background: #fff1b8; color: var(--sumi); padding: 0 0.2em; }
   .brands { grid-template-columns: repeat(2, 1fr); }
   .brands a { padding: 1rem 0.5rem; font-size: 1.05rem; height: 100%; }
 }
+/* The MD mark is nearly square, so it needs more height to read at the same size. */
+.brand-logo[alt="MD Paper"] { max-height: 4.5rem; }
