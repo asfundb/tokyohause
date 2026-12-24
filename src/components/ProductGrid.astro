@@ -1,10 +1,8 @@
 ---
-import { SHOP_OPEN } from 'astro:env/server';
 import { formatMoney, imageAt, type ProductSummary } from '../lib/shopify';
 
 interface Props { products: ProductSummary[] }
 const { products } = Astro.props;
-const shopOpen = SHOP_OPEN === 'true';
 ---
 
 <ul class="grid">
@@ -18,7 +16,6 @@ const shopOpen = SHOP_OPEN === 'true';
           {product.featuredImage && (
             <img src={imageAt(product.featuredImage.url, 600)} alt="" width="600" height="600" loading="lazy" />
           )}
-          {!shopOpen && <span class="soon-tag">Coming soon</span>}
         </div>
         <p class="brand">{product.vendor}</p>
         <h3>{product.title}</h3>
