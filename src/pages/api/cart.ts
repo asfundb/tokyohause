@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { SHOP_OPEN } from 'astro:env/server';
 import { addLine, CART_COOKIE, createCart, getCart, updateLine } from '../../lib/shopify';
 
 export const prerender = false;
@@ -18,7 +19,7 @@ export const POST: APIRoute = async ({ request, cookies, redirect, clientAddress
 
     if (lineId && existing) {
       await updateLine(existing.id, lineId, quantity, clientAddress);
-    } else if (variantId && quantity > 0) {
+    } else if (variantId && quantity > 0 && SHOP_OPEN === 'true') {
       const cart = existing
         ? await addLine(existing.id, variantId, quantity, clientAddress)
         : await createCart(variantId, quantity, clientAddress);

@@ -1,4 +1,5 @@
 ---
+import { SHOP_OPEN } from 'astro:env/server';
 import Shop from '../../layouts/Shop.astro';
 import ProductGrid from '../../components/ProductGrid.astro';
 import ProductOptions from '../../components/ProductOptions.astro';
@@ -21,6 +22,9 @@ const selected = variants.find((variant) => variant.id === wanted)
   ?? variants.find((variant) => variant.availableForSale)
   ?? variants[0];
 const image = selected.image ?? product.featuredImage;
+const shopOpen = SHOP_OPEN === 'true';
+// Shopify names the only variant of a product without choices "Default Title".
+const choice = selected.title === 'Default Title' ? '' : selected.title;
 ---
 
 <Shop title={product.title}>
@@ -38,8 +42,35 @@ const image = selected.image ?? product.featuredImage;
       <p class="brand"><a href={`/brands/${brandSlug(product.vendor)}`}>{product.vendor}</a></p>
       <h1>{product.title}</h1>
       <p class="price">{selected.price ? formatMoney(selected.price) : 'Price to come'}</p>
+      {!shopOpen && <p class="soon">Coming soon</p>}
       <ProductOptions product={product} selected={selected} />
-      {product.preview ? (
+      {!shopOpen ? (
+        <>
+          <button type="button" class="notify-open" data-notify aria-haspopup="dialog">Notify me when it arrives</button>
+          <dialog class="notify" aria-labelledby="notify-title">
+            <div class="notify-head">
+              {image && <img src={imageAt(image.url, 240)} alt="" width="240" height="240" />}
+              <div>
+                <h2 id="notify-title">{product.title}</h2>
+                <p>{choice && <span>{choice}</span>}<span class="soon">Coming soon</span></p>
+              </div>
+              <button type="button" class="close" aria-label="Close">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+            <form action="/api/subscribe" method="post" class="notify-form">
+              <input type="hidden" name="product" value={product.title} />
+              <input type="hidden" name="option" value={choice} />
+              <label for="notify-email" class="sr">Email address</label>
+              <input id="notify-email" name="email" type="email" autocomplete="email" placeholder="Email address" required maxlength="254" />
+              <div class="trap" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
+              <button type="submit">Notify me</button>
+              <p class="status" role="status"></p>
+              <p class="small">We’ll email you when it arrives, plus shop news. Unsubscribe any time.</p>
+            </form>
+          </dialog>
+        </>
+      ) : product.preview ? (
         <p class="notice">Not on sale yet.</p>
       ) : selected.availableForSale ? (
         <form action="/api/cart" method="post" class="buy">

@@ -151,6 +151,17 @@ document.addEventListener('click', (event) => {
     return;
   }
 
+  // The "Notify me" pop-up on a product that isn't on sale yet.
+  if (target.closest('[data-notify]')) {
+    find<HTMLDialogElement>('dialog.notify')?.showModal();
+    return;
+  }
+  const popup = target.closest<HTMLDialogElement>('dialog.notify');
+  if (popup && (target === popup || target.closest('.close'))) {
+    popup.close();
+    return;
+  }
+
   const link = target.closest<HTMLAnchorElement>('a[href]');
   if (!link || !plainClick(event) || link.target || link.origin !== location.origin) return;
   if (drawer && link.pathname === '/cart' && !link.search && !onBasketPage()) {
@@ -345,10 +356,36 @@ async function add(form: HTMLFormElement, button: HTMLButtonElement) {
   }
 }
 
+async function notifyMe(form: HTMLFormElement, button: HTMLButtonElement) {
+  const status = find('.status', form)!;
+  button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  status.textContent = '';
+  delete status.dataset.state;
+  try {
+    const response = await fetch(form.action, { method: 'POST', headers: { accept: 'application/json' }, body: new URLSearchParams(new FormData(form) as unknown as Record<string, string>) });
+    const { message } = await response.json();
+    status.textContent = message;
+    status.dataset.state = response.ok ? 'ok' : 'error';
+    if (response.ok) form.classList.add('sent');
+  } catch {
+    status.textContent = 'We couldn’t reach the server. Check your connection and try again.';
+    status.dataset.state = 'error';
+  } finally {
+    button.disabled = false;
+    button.removeAttribute('aria-busy');
+  }
+}
+
 document.addEventListener('submit', (event) => {
   if (event.defaultPrevented) return;
   const form = event.target as HTMLFormElement;
   const button = (event.submitter ?? find('button[type="submit"]', form)) as HTMLButtonElement;
+  if (form.matches('.notify-form')) {
+    event.preventDefault();
+    notifyMe(form, button);
+    return;
+  }
   if (form.matches('.buy')) {
     event.preventDefault();
     // While a new choice is loading, the form still holds the old one.

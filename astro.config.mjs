@@ -19,6 +19,8 @@ export default defineConfig({
       // Both set: each new sign-up is emailed to NOTIFY_EMAIL through resend.com.
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       NOTIFY_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Buying stays off, with "Notify me" in its place, until this is true.
+      SHOP_OPEN: envField.string({ context: 'server', access: 'secret', optional: true }),
       SHOPIFY_STORE_DOMAIN: envField.string({ context: 'server', access: 'secret', optional: true }),
       SHOPIFY_PRIVATE_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
       // The hosted sign-in page from Shopify admin, under Settings > Customer accounts.

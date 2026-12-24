@@ -28,14 +28,33 @@ async function resend(path: string, body: object, what: string) {
 }
 
 // Adds a new sign-up to your Resend contacts and emails you about it.
-async function tell(email: string) {
+async function tell(email: string, wanted: string, isNew: boolean) {
   if (!RESEND_API_KEY) return;
   await Promise.all([
     // Needs an API key with full access; a sending-only key can't add contacts.
-    resend('contacts', { email, unsubscribed: false }, 'add the sign-up to Resend contacts'),
+    isNew && resend('contacts', { email, unsubscribed: false }, 'add the sign-up to Resend contacts'),
     // Resend's shared sender only delivers to the address that owns the Resend account.
-    NOTIFY_EMAIL && resend('emails', { from: 'tokyohause <onboarding@resend.dev>', to: NOTIFY_EMAIL, subject: 'New sign-up on tokyohause', text: `${email} just signed up.` }, 'send the sign-up alert'),
+    NOTIFY_EMAIL && resend('emails', { from: 'tokyohause <onboarding@resend.dev>', to: NOTIFY_EMAIL, subject: wanted ? `Notify me: ${wanted}` : 'New sign-up on tokyohause', text: wanted ? `${email} wants to know when ${wanted} arrives.` : `${email} just signed up.` }, 'send the sign-up alert'),
   ]);
+}
+
+// Which products people asked about, one line each. Kept beside the sign-up list.
+const INTEREST = join(dirname(FILE), 'interest.csv');
+
+// Only plain text reaches the spreadsheet: no commas, line breaks or formula characters.
+const plain = (value: FormDataEntryValue | null) =>
+  String(value ?? '').replace(/[^\p{L}\p{N} .'’&/()+-]/gu, '').replace(/^[^\p{L}\p{N}]+/u, '').trim().slice(0, 100);
+
+// Adds a line unless one already starts the same way. Says whether it was added.
+async function addOnce(file: string, start: string) {
+  await mkdir(dirname(file), { recursive: true });
+  const existing = await readFile(file, 'utf8').catch((error) => {
+    if (error.code === 'ENOENT') return '';
+    throw error;
+  });
+  if (existing.split('\n').some((line) => line.startsWith(start))) return false;
+  await appendFile(file, `${start}${new Date().toISOString()}\n`, { mode: 0o600 });
+  return true;
 }
 
 export const POST: APIRoute = async ({ request }) => {
@@ -51,9 +70,13 @@ export const POST: APIRoute = async ({ request }) => {
   const form = await request.formData().catch(() => null);
   if (!form) return reply(400, 'Enter your email address and try again.');
 
-  const success = COMING_SOON === 'true'
-    ? 'You’re on the list. We’ll email you when we open.'
-    : 'You’re on the list. We’ll be in touch with news from the shop.';
+  const product = plain(form.get('product'));
+  const option = plain(form.get('option'));
+  const success = product
+    ? `Thanks. We’ll email you when ${product} arrives.`
+    : COMING_SOON === 'true'
+      ? 'You’re on the list. We’ll email you when we open.'
+      : 'You’re on the list. We’ll be in touch with news from the shop.';
   // Hidden field that only bots fill in.
   if (form.get('website')) return reply(200, success);
 
@@ -63,16 +86,10 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   try {
-    await mkdir(dirname(FILE), { recursive: true });
-    const existing = await readFile(FILE, 'utf8').catch((error) => {
-      if (error.code === 'ENOENT') return '';
-      throw error;
-    });
-    if (!existing.split('\n').some((line) => line.startsWith(`${email},`))) {
-      await appendFile(FILE, `${email},${new Date().toISOString()}\n`, { mode: 0o600 });
-      // Not awaited, so the visitor isn't kept waiting for Resend.
-      void tell(email);
-    }
+    const isNew = await addOnce(FILE, `${email},`);
+    const isNewInterest = product ? await addOnce(INTEREST, `${email},${product},${option},`) : false;
+    // Not awaited, so the visitor isn't kept waiting for Resend.
+    if (isNew || isNewInterest) void tell(email, [product, option].filter(Boolean).join(', '), isNew);
   } catch (error) {
     console.error('Could not save signup', error);
     return reply(500, 'We couldn’t save your email just now. Please try again in a few minutes.');
