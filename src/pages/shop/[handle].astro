@@ -45,6 +45,9 @@ const image = selected.image ?? product.featuredImage;
         <form action="/api/cart" method="post" class="buy">
           <input type="hidden" name="variantId" value={selected.id} />
           <label><span class="sr">Quantity</span><input type="number" name="quantity" value="1" min="1" max="99" required /></label>
+          {selected.price && (
+            <output class="total" data-unit={selected.price.amount} data-currency={selected.price.currencyCode}>{formatMoney(selected.price)}</output>
+          )}
           <button type="submit">Add to basket</button>
         </form>
       ) : (

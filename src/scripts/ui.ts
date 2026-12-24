@@ -140,8 +140,13 @@ document.addEventListener('click', (event) => {
   const step = target.closest<HTMLButtonElement>('.stepper button');
   if (step) {
     const input = find<HTMLInputElement>('input', step.parentElement!)!;
+    const before = input.value;
     input.value = String(Math.min(Number(input.max || 99), Math.max(Number(input.min || 0), Number(input.value) + Number(step.dataset.step))));
     limit(step.parentElement!);
+    if (input.value !== before) {
+      roll(input, Number(step.dataset.step));
+      total(input, Number(step.dataset.step));
+    }
     if (drawer?.contains(step)) input.form!.requestSubmit();
     return;
   }
@@ -179,6 +184,22 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+// The number slides in from the direction you pressed.
+const roll = (element: Element, direction: number) => {
+  if (!calm.matches) element.animate([{ transform: `translateY(${direction * 45}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' });
+};
+// What the chosen quantity comes to, shown beside it on phones.
+function total(input: HTMLInputElement, direction = 0) {
+  const output = input.form?.querySelector<HTMLOutputElement>('.total');
+  if (!output) return;
+  const { unit, currency } = output.dataset;
+  const count = Math.max(1, Math.floor(Number(input.value)) || 1);
+  output.textContent = new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(Number(unit) * count);
+  if (direction) roll(output, direction);
+}
+// Safari on iPhone only shows pressed states when the page listens for touches.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 // Plus and minus either side of each quantity box.
 const limit = (stepper: Element) => {
   const input = find<HTMLInputElement>('input', stepper)!;
@@ -203,7 +224,10 @@ function enhanceSteppers() {
 }
 document.addEventListener('input', (event) => {
   const stepper = (event.target as Element).closest('.stepper');
-  if (stepper) limit(stepper);
+  if (stepper) {
+    limit(stepper);
+    total(find<HTMLInputElement>('input', stepper)!);
+  }
 });
 enhanceSteppers();
 
@@ -301,10 +325,13 @@ async function add(form: HTMLFormElement, button: HTMLButtonElement) {
     const page = new DOMParser().parseFromString(await response.text(), 'text/html');
     opened++;
     fill(page);
-    button.textContent = text;
-    button.disabled = false;
-    open();
+    // Confirm on the button itself before the basket slides out.
+    button.removeAttribute('aria-busy');
+    button.dataset.added = '';
+    button.textContent = 'Added';
     announce('Added to your basket');
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    if (button.isConnected) open();
   } catch {
     const problem = Object.assign(document.createElement('p'), { className: 'status', textContent: 'We couldn’t add that. Please try again.' });
     problem.dataset.state = 'error';
@@ -314,6 +341,7 @@ async function add(form: HTMLFormElement, button: HTMLButtonElement) {
     button.textContent = text;
     button.disabled = false;
     button.removeAttribute('aria-busy');
+    delete button.dataset.added;
   }
 }
 
