@@ -1,0 +1,41 @@
+---
+// The tokyohause lockup: a closed notebook with its elastic band, beside the name.
+// The letters are drawn here rather than set in a font, on a grid 3 wide and 4 tall.
+// Each stroke is a run of x,y points; a trailing 'z' closes it.
+const LETTERS: Record<string, (number | 'z')[][]> = {
+  T: [[0, 0, 3, 0], [1.5, 0, 1.5, 4]],
+  O: [[0, 0, 3, 0, 3, 4, 0, 4, 'z']],
+  K: [[0, 0, 0, 4], [3, 0, 0, 2.5], [1.1, 1.6, 3, 4]],
+  Y: [[0, 0, 1.5, 2, 3, 0], [1.5, 2, 1.5, 4]],
+  H: [[0, 0, 0, 4], [3, 0, 3, 4], [0, 2, 3, 2]],
+  A: [[0, 4, 0, 0, 3, 0, 3, 4], [0, 2.4, 3, 2.4]],
+  U: [[0, 0, 0, 4, 3, 4, 3, 0]],
+  S: [[3, 0, 0, 0, 0, 2, 3, 2, 3, 4, 0, 4]],
+  E: [[3, 0, 0, 0, 0, 4, 3, 4], [0, 2, 2.6, 2]],
+};
+const X = 2.2;
+const Y = 2.6;
+const START = 32;
+const STEP = 3 * X + 5;
+const name = 'TOKYOHAUSE';
+const width = name.length * 3 * X + (name.length - 1) * 5;
+
+const path = [...name]
+  .flatMap((letter, index) =>
+    LETTERS[letter].map((stroke) => {
+      const points = stroke.filter((value): value is number => value !== 'z');
+      let d = '';
+      for (let i = 0; i < points.length; i += 2) {
+        d += `${i ? 'L' : 'M'}${(START + index * STEP + points[i] * X).toFixed(2)} ${(2 + points[i + 1] * Y).toFixed(2)}`;
+      }
+      return stroke.includes('z') ? `${d}Z` : d;
+    }),
+  )
+  .join('');
+---
+
+<svg class="logo" viewBox={`0 0 ${START + width + 1} 30`} role="img" aria-label="tokyohause">
+  <path d="M0 0h15.7v30H0zM17.3 0H22v30h-4.7z" fill="currentColor" />
+  <path d={path} fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" />
+  <text x={START - 0.85} y="28.5" lang="ja" textLength={width + 1.7} lengthAdjust="spacing">東京ハウス</text>
+</svg>

@@ -210,10 +210,10 @@ const onBasketPage = () => location.pathname === '/cart';
 const loading = () => Object.assign(document.createElement('p'), { className: 'notice', textContent: 'Loading your basket' });
 
 function recount(page: Document) {
-  const next = find('.tools a[href="/cart"]', page)?.textContent;
+  const next = find('.tools a[href="/cart"]', page)?.innerHTML;
   const basket = find('.tools a[href="/cart"]');
-  if (!next || !basket || basket.textContent === next) return;
-  basket.textContent = next;
+  if (!next || !basket || basket.innerHTML === next) return;
+  basket.innerHTML = next;
   basket.classList.remove('bump');
   requestAnimationFrame(() => basket.classList.add('bump'));
 }

@@ -6,6 +6,7 @@ import '../styles/global.css';
 import '../styles/shop.css';
 import '../styles/motion.css';
 import SearchForm from '../components/SearchForm.astro';
+import Logo from '../components/Logo.astro';
 import { categories } from '../lib/categories';
 import { brandSlug, navBrands } from '../lib/brands';
 import { CART_COOKIE, getCart, isDemo } from '../lib/shopify';
@@ -84,10 +85,17 @@ const term = Astro.url.searchParams.get('q') ?? '';
           </nav>
         </details>
         <SearchForm term={term} />
-        <a class="wordmark" href="/">tokyohause<span lang="ja">東京ハウス</span></a>
+        <a class="wordmark" href="/"><Logo /></a>
         <nav class="tools" aria-label="Your account">
-          <a href="/account" aria-current={current('/account')}>Account</a>
-          <a href="/cart" aria-current={current('/cart')}>Basket ({count ?? 0})</a>
+          <a href="/account" aria-current={current('/account')}>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+            <span class="label">Account</span>
+          </a>
+          <a href="/cart" aria-current={current('/cart')}>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.5 11h-13zM8.5 9V7a3.5 3.5 0 0 1 7 0v2" /></svg>
+            <span class="label">Basket ({count ?? 0})</span>
+            {!!count && <span class="badge" aria-hidden="true">{count}</span>}
+          </a>
         </nav>
       </div>
       <nav class="wrap makers" aria-label="Brands">
@@ -111,7 +119,7 @@ const term = Astro.url.searchParams.get('q') ?? '';
     <footer class="foot">
       <div class="wrap">
         <div>
-          <p class="wordmark">tokyohause<span lang="ja">東京ハウス</span></p>
+          <p class="wordmark"><Logo /></p>
           <p>Japanese stationery for the everyday desk.</p>
         </div>
         <nav aria-label="Shop">
