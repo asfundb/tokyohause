@@ -6,7 +6,9 @@ const { products } = Astro.props;
 ---
 
 <ul class="grid">
-  {products.map((product) => (
+  {products.map((product) => {
+    const colours = product.options.find((option) => /^colou?r$/i.test(option.name))?.optionValues.filter((value) => value.swatch?.color) ?? [];
+    return (
     <li>
       <a href={`/shop/${product.handle}`}>
         <div class="frame">
@@ -17,6 +19,12 @@ const { products } = Astro.props;
         <p class="brand">{product.vendor}</p>
         <h3>{product.title}</h3>
         <p class="type">{product.productType}</p>
+        {colours.length > 1 && (
+          <p class="dots">
+            {colours.map((value) => <span style={`--swatch: ${value.swatch!.color}`} title={value.name} />)}
+            <span class="sr">{colours.length} colours: {colours.map((value) => value.name).join(', ')}</span>
+          </p>
+        )}
         <p>
           {!product.priceRange ? 'Price to come' : (
             <>
@@ -27,5 +35,6 @@ const { products } = Astro.props;
         </p>
       </a>
     </li>
-  ))}
+    );
+  })}
 </ul>

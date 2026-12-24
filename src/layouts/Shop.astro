@@ -4,7 +4,9 @@ import '@fontsource/zen-kaku-gothic-new/400.css';
 import '@fontsource/zen-kaku-gothic-new/700.css';
 import '../styles/global.css';
 import '../styles/shop.css';
+import SearchForm from '../components/SearchForm.astro';
 import { categories } from '../lib/categories';
+import { brandSlug, navBrands } from '../lib/brands';
 import { CART_COOKIE, getCart, isDemo } from '../lib/shopify';
 
 interface Props { title?: string; description?: string; count?: number }
@@ -19,9 +21,9 @@ if (count === undefined && cartId) {
 const links = [
   { href: '/shop', title: 'New in', ja: '新着' },
   ...categories.map(({ handle, title, ja }) => ({ href: `/collections/${handle}`, title, ja })),
-  { href: '/brands', title: 'Brands', ja: 'ブランド' },
 ];
-const current = (href: string) => (Astro.url.pathname === href || Astro.url.pathname.startsWith(`${href}/`) && href === '/brands' ? 'page' : undefined);
+const brandLinks = navBrands.map((name) => ({ href: `/brands/${brandSlug(name)}`, title: name }));
+const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefined);
 const term = Astro.url.searchParams.get('q') ?? '';
 ---
 
@@ -44,23 +46,23 @@ const term = Astro.url.searchParams.get('q') ?? '';
         <details class="menu">
           <summary>Menu</summary>
           <nav aria-label="Menu">
-            <form class="search" action="/search" method="get" role="search">
-              <input type="search" name="q" value={term} placeholder="Search the shop" aria-label="Search the shop" required />
-              <button type="submit">Search</button>
-            </form>
+            <SearchForm term={term} />
+            {brandLinks.map((link) => <a href={link.href} aria-current={current(link.href)}>{link.title}</a>)}
+            <a class="all" href="/brands">All brands<span lang="ja">ブランド</span></a>
             {links.map((link) => <a href={link.href} aria-current={current(link.href)}>{link.title}<span lang="ja">{link.ja}</span></a>)}
           </nav>
         </details>
-        <form class="search" action="/search" method="get" role="search">
-          <input type="search" name="q" value={term} placeholder="Search the shop" aria-label="Search the shop" required />
-          <button type="submit">Search</button>
-        </form>
+        <SearchForm term={term} />
         <a class="wordmark" href="/">tokyohause<span lang="ja">東京ハウス</span></a>
         <nav class="tools" aria-label="Your account">
           <a href="/account" aria-current={current('/account')}>Account</a>
           <a href="/cart" aria-current={current('/cart')}>Basket ({count ?? 0})</a>
         </nav>
       </div>
+      <nav class="wrap makers" aria-label="Brands">
+        {brandLinks.map((link) => <a href={link.href} aria-current={current(link.href)}>{link.title}</a>)}
+        <a class="all" href="/brands" aria-current={current('/brands')}>All brands</a>
+      </nav>
       <nav class="wrap cats" aria-label="Categories">
         {links.map((link) => <a href={link.href} aria-current={current(link.href)}>{link.title}</a>)}
       </nav>
@@ -75,6 +77,7 @@ const term = Astro.url.searchParams.get('q') ?? '';
         <nav aria-label="Shop">
           <h2>Shop</h2>
           {links.map((link) => <a href={link.href}>{link.title}</a>)}
+          <a href="/brands">Brands</a>
         </nav>
         <nav aria-label="Help">
           <h2>Help</h2>

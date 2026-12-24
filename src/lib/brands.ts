@@ -23,6 +23,9 @@ export function listBrands(products: { vendor: string }[]) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+// The brands linked in the header.
+export const navBrands = ['Penco', 'Midori', 'MD Paper', 'Traveler’s Company'];
+
 // Introductions, keyed by brand page address. A brand without one shows none.
 export const brandIntros: Record<string, { short: string; long: string }> = {
   penco: {

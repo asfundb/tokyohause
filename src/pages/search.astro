@@ -1,6 +1,7 @@
 ---
 import Shop from '../layouts/Shop.astro';
 import ProductGrid from '../components/ProductGrid.astro';
+import SearchForm from '../components/SearchForm.astro';
 import { categories } from '../lib/categories';
 import { searchProducts, type ProductSummary } from '../lib/shopify';
 
@@ -21,10 +22,7 @@ if (term) {
 
 <Shop title="Search">
   <div class="title"><h1>{term ? `Results for “${term}”` : 'Search'}</h1></div>
-  <form class="search large" action="/search" method="get" role="search">
-    <input type="search" name="q" value={term} placeholder="Try a product or brand name" aria-label="Search the shop" required />
-    <button type="submit">Search</button>
-  </form>
+  <SearchForm term={term} large placeholder="Try a product or brand name" />
   {failed && <p class="notice" role="alert">Search isn’t working just now. Please try again.</p>}
   {term && !failed && (
     <p class="notice">{results.length === 0 ? 'Nothing matched. Try a shorter word, or browse a category.' : `${results.length} ${results.length === 1 ? 'item' : 'items'}`}</p>

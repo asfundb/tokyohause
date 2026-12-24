@@ -1,0 +1,44 @@
+---
+// Colour swatches and size choices. Each choice is a link to the matching variant.
+import type { Product, Variant } from '../lib/shopify';
+
+interface Props { product: Product; selected: Variant }
+const { product, selected } = Astro.props;
+
+const chosen = new Map(selected.selectedOptions.map(({ name, value }) => [name, value]));
+// Keeps as many of the other choices as it can.
+const variantWith = (name: string, value: string) => {
+  const score = (variant: Variant) => variant.selectedOptions.filter((o) => chosen.get(o.name) === o.value).length;
+  return product.variants.nodes
+    .filter((variant) => variant.selectedOptions.some((o) => o.name === name && o.value === value))
+    .sort((a, b) => score(b) - score(a))[0];
+};
+// Shopify gives a product without choices one option called "Title".
+const options = product.options.filter((option) => option.name !== 'Title');
+---
+
+{options.map((option) => (
+  <div class="option">
+    <p>{option.name}: <strong>{chosen.get(option.name)}</strong></p>
+    <ul>
+      {option.optionValues.map(({ name, swatch }) => {
+        const target = variantWith(option.name, name);
+        if (!target) return null;
+        return (
+          <li>
+            <a
+              class={swatch?.color ? 'swatch' : 'choice'}
+              style={swatch?.color ? `--swatch: ${swatch.color}` : undefined}
+              href={`?v=${encodeURIComponent(target.id)}`}
+              aria-current={chosen.get(option.name) === name ? 'true' : undefined}
+              title={name}
+              rel="nofollow"
+            >
+              <span class={swatch?.color ? 'sr' : undefined}>{name}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+))}

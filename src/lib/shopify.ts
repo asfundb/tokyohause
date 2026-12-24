@@ -20,7 +20,9 @@ const shown = <T extends ProductSummary>(products: T[]) =>
 
 export type Money = { amount: string; currencyCode: string };
 export type Image = { url: string; altText: string | null; width: number; height: number };
+export type Option = { name: string; optionValues: { name: string; swatch: { color: string | null } | null }[] };
 export type ProductSummary = {
+  options: Option[];
   handle: string;
   title: string;
   productType: string;
@@ -30,8 +32,16 @@ export type ProductSummary = {
   // Null for a listing that has no price yet.
   priceRange: { minVariantPrice: Money; maxVariantPrice: Money } | null;
 };
-export type Variant = { id: string; title: string; availableForSale: boolean; price: Money };
-export type Product = ProductSummary & { description: string; variants: { nodes: Variant[] } };
+export type Variant = {
+  id: string;
+  title: string;
+  availableForSale: boolean;
+  price: Money | null;
+  selectedOptions: { name: string; value: string }[];
+  image: Image | null;
+};
+// `preview` marks a listing from the local list, which can't be bought.
+export type Product = ProductSummary & { description: string; variants: { nodes: Variant[] }; preview?: boolean };
 export type CartLine = {
   id: string;
   quantity: number;
@@ -65,7 +75,7 @@ async function storefront<T>(query: string, variables: Record<string, unknown> =
 
 const MONEY = 'amount currencyCode';
 const IMAGE = 'url altText width height';
-const SUMMARY = `handle title productType vendor createdAt featuredImage { ${IMAGE} } priceRange { minVariantPrice { ${MONEY} } maxVariantPrice { ${MONEY} } }`;
+const SUMMARY = `handle title productType vendor createdAt options { name optionValues { name swatch { color } } } featuredImage { ${IMAGE} } priceRange { minVariantPrice { ${MONEY} } maxVariantPrice { ${MONEY} } }`;
 const CART = `id checkoutUrl totalQuantity cost { subtotalAmount { ${MONEY} } }
   lines(first: 100) { nodes { id quantity cost { totalAmount { ${MONEY} } }
     merchandise { ... on ProductVariant { title image { ${IMAGE} } product { handle title } } } } }`;
@@ -103,7 +113,8 @@ export async function searchProducts(term: string): Promise<ProductSummary[]> {
   if (useLocal) {
     const words = brandSearchKey(term).split(/\s+/).filter(Boolean);
     return localProducts.filter((product) => {
-      const text = brandSearchKey(`${product.vendor} ${product.title} ${product.productType}`);
+      const values = product.options.flatMap((option) => option.optionValues.map((value) => value.name));
+      const text = brandSearchKey(`${product.vendor} ${product.title} ${product.productType} ${values.join(' ')}`);
       return words.every((word) => text.includes(word));
     });
   }
@@ -124,7 +135,8 @@ export async function getProduct(handle: string): Promise<Product | null> {
   if (useLocal) return localProducts.find((product) => product.handle === handle) ?? null;
   const data = await storefront<{ product: Product | null }>(
     `query($handle: String!) { product(handle: $handle) { ${SUMMARY} description
-      variants(first: 100) { nodes { id title availableForSale price { ${MONEY} } } } } }`,
+      variants(first: 250) { nodes { id title availableForSale price { ${MONEY} }
+        selectedOptions { name value } image { ${IMAGE} } } } } }`,
     { handle },
   );
   return data.product && withBrand(data.product);

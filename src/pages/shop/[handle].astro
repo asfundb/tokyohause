@@ -1,6 +1,7 @@
 ---
 import Shop from '../../layouts/Shop.astro';
 import ProductGrid from '../../components/ProductGrid.astro';
+import ProductOptions from '../../components/ProductOptions.astro';
 import { categories } from '../../lib/categories';
 import { brandSlug } from '../../lib/brands';
 import { formatMoney, getCategoryProducts, getProduct, imageAt } from '../../lib/shopify';
@@ -15,7 +16,11 @@ const related = category
   ? (await getCategoryProducts(category.handle).catch(() => [])).filter((item) => item.handle !== product.handle).slice(0, 4)
   : [];
 const variants = product.variants.nodes;
-const available = variants.filter((variant) => variant.availableForSale);
+const wanted = Astro.url.searchParams.get('v');
+const selected = variants.find((variant) => variant.id === wanted)
+  ?? variants.find((variant) => variant.availableForSale)
+  ?? variants[0];
+const image = selected.image ?? product.featuredImage;
 ---
 
 <Shop title={product.title}>
@@ -25,32 +30,20 @@ const available = variants.filter((variant) => variant.availableForSale);
   </nav>
   <article class="product">
     <div class="frame">
-      {product.featuredImage && (
-        <img src={imageAt(product.featuredImage.url, 1100)} alt={product.featuredImage.altText ?? product.title} width="1100" height="1100" />
+      {image && (
+        <img src={imageAt(image.url, 1100)} alt={image.altText ?? product.title} width="1100" height="1100" />
       )}
     </div>
     <div>
       <p class="brand"><a href={`/brands/${brandSlug(product.vendor)}`}>{product.vendor}</a></p>
       <h1>{product.title}</h1>
-      <p class="price">{variants.length ? formatMoney((available[0] ?? variants[0]).price) : 'Price to come'}</p>
-      {!variants.length ? (
+      <p class="price">{selected.price ? formatMoney(selected.price) : 'Price to come'}</p>
+      <ProductOptions product={product} selected={selected} />
+      {product.preview ? (
         <p class="notice">Not on sale yet.</p>
-      ) : available.length ? (
+      ) : selected.availableForSale ? (
         <form action="/api/cart" method="post" class="buy">
-          {variants.length > 1 ? (
-            <label>
-              Option
-              <select name="variantId">
-                {variants.map((variant) => (
-                  <option value={variant.id} disabled={!variant.availableForSale}>
-                    {variant.title}, {formatMoney(variant.price)}{!variant.availableForSale && ' (sold out)'}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <input type="hidden" name="variantId" value={available[0].id} />
-          )}
+          <input type="hidden" name="variantId" value={selected.id} />
           <label>Quantity <input type="number" name="quantity" value="1" min="1" max="99" required /></label>
           <button type="submit">Add to basket</button>
         </form>
