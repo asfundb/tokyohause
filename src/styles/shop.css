@@ -261,3 +261,11 @@ mark { background: #fff1b8; color: var(--sumi); padding: 0 0.2em; }
 @media (max-width: 560px) {
   .grid .go { width: 100%; text-align: center; }
 }
+
+/* Filters and sorting stay in view while the products scroll. */
+.filters { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding-block: 1rem; }
+.toolbar { position: sticky; top: 0; z-index: 4; background: var(--paper); margin-bottom: 0.5rem; padding-block: 0.75rem; }
+.listing .grid a { scroll-margin-top: 4.5rem; }
+@media (max-width: 900px) {
+  .filters { position: static; max-height: none; overflow: visible; padding-block: 0; }
+}
