@@ -13,9 +13,10 @@ const LETTERS: Record<string, (number | 'z')[][]> = {
   S: [[3, 0, 0, 0, 0, 2, 3, 2, 3, 4, 0, 4]],
   E: [[3, 0, 0, 0, 0, 4, 3, 4], [0, 2, 2.6, 2]],
 };
-const X = 2.2;
-const Y = 2.6;
-const START = 32;
+// The notebook is exactly as tall as the letters, strokes included.
+const X = 2.4;
+const Y = 3.5;
+const START = 19.7;
 const STEP = 3 * X + 5;
 const name = 'TOKYOHAUSE';
 const width = name.length * 3 * X + (name.length - 1) * 5;
@@ -26,7 +27,7 @@ const path = [...name]
       const points = stroke.filter((value): value is number => value !== 'z');
       let d = '';
       for (let i = 0; i < points.length; i += 2) {
-        d += `${i ? 'L' : 'M'}${(START + index * STEP + points[i] * X).toFixed(2)} ${(2 + points[i + 1] * Y).toFixed(2)}`;
+        d += `${i ? 'L' : 'M'}${(START + index * STEP + points[i] * X).toFixed(2)} ${(1 + points[i + 1] * Y).toFixed(2)}`;
       }
       return stroke.includes('z') ? `${d}Z` : d;
     }),
@@ -34,8 +35,7 @@ const path = [...name]
   .join('');
 ---
 
-<svg class="logo" viewBox={`0 0 ${START + width + 1} 30`} role="img" aria-label="tokyohause">
-  <path d="M0 0h15.7v30H0zM17.3 0H22v30h-4.7z" fill="currentColor" />
-  <path d={path} fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" />
-  <text x={START - 0.85} y="28.5" lang="ja" textLength={width + 1.7} lengthAdjust="spacing">東京ハウス</text>
+<svg class="logo" viewBox={`0 0 ${START + width + 1} 16`} role="img" aria-label="tokyohause">
+  <path d="M0 0h8.2v16H0zM9.2 0h2.5v16H9.2z" fill="currentColor" />
+  <path d={path} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
 </svg>
