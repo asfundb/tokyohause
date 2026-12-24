@@ -32,7 +32,13 @@ export const localProducts: Product[] = Object.values(files).flat().map((entry) 
     productType: entry.productType,
     vendor: entry.vendor,
     description: entry.description,
-    options: entry.options,
+    options: entry.options.map((option) => ({
+      name: option.name,
+      optionValues: option.optionValues.map((value) => {
+        const first = variants.find((variant) => variant.selectedOptions.some((o) => o.name === option.name && o.value === value.name));
+        return { ...value, firstSelectableVariant: first && { id: first.id, image: first.image } };
+      }),
+    })),
     createdAt: '',
     featuredImage: variants[0].image,
     priceRange: prices.length

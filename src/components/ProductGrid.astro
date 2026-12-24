@@ -22,7 +22,18 @@ const { products } = Astro.props;
         <p class="type">{product.productType}</p>
         {colours.length > 1 && (
           <p class="dots">
-            {colours.map((value) => <span style={`--swatch: ${value.swatch!.color}`} title={value.name} />)}
+            {colours.map((value) => {
+              const variant = value.firstSelectableVariant;
+              return (
+                <span
+                  aria-hidden="true"
+                  style={`--swatch: ${value.swatch!.color}`}
+                  title={value.name}
+                  data-image={variant?.image ? imageAt(variant.image.url, 600) : undefined}
+                  data-variant={variant?.id}
+                />
+              );
+            })}
             <span class="sr">{colours.length} colours: {colours.map((value) => value.name).join(', ')}</span>
           </p>
         )}

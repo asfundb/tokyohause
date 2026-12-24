@@ -20,7 +20,13 @@ const shown = <T extends ProductSummary>(products: T[]) =>
 
 export type Money = { amount: string; currencyCode: string };
 export type Image = { url: string; altText: string | null; width: number; height: number };
-export type Option = { name: string; optionValues: { name: string; swatch: { color: string | null } | null }[] };
+export type OptionValue = {
+  name: string;
+  swatch: { color: string | null } | null;
+  // Used to preview a colour on a product card.
+  firstSelectableVariant?: { id: string; image: { url: string } | null } | null;
+};
+export type Option = { name: string; optionValues: OptionValue[] };
 export type ProductSummary = {
   options: Option[];
   handle: string;
@@ -75,7 +81,7 @@ async function storefront<T>(query: string, variables: Record<string, unknown> =
 
 const MONEY = 'amount currencyCode';
 const IMAGE = 'url altText width height';
-const SUMMARY = `handle title productType vendor createdAt options { name optionValues { name swatch { color } } } featuredImage { ${IMAGE} } priceRange { minVariantPrice { ${MONEY} } maxVariantPrice { ${MONEY} } }`;
+const SUMMARY = `handle title productType vendor createdAt options { name optionValues { name swatch { color } firstSelectableVariant { id image { url } } } } featuredImage { ${IMAGE} } priceRange { minVariantPrice { ${MONEY} } maxVariantPrice { ${MONEY} } }`;
 const CART = `id checkoutUrl totalQuantity cost { subtotalAmount { ${MONEY} } }
   lines(first: 100) { nodes { id quantity cost { totalAmount { ${MONEY} } }
     merchandise { ... on ProductVariant { title image { ${IMAGE} } product { handle title } } } } }`;

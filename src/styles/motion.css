@@ -1,0 +1,116 @@
+/* Motion and feedback. Movement is short, settles without bouncing, and only follows something the visitor did.
+   The one flourish is the vermilion seal that confirms an action. */
+:root {
+  --quick: 0.14s;
+  --settle: 0.32s;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Hover and press */
+a, summary, button, .go, .choice, .swatch, .search, .field, .brands a {
+  transition: color var(--quick), background-color var(--quick), border-color var(--quick), box-shadow var(--quick), transform var(--quick) var(--ease);
+}
+button:active, .button:active, .grid a:active .go, .choice:active, .swatch:active { transform: scale(0.96); }
+.swatch:hover { transform: scale(1.12); }
+.grid .frame img, .tiles .frame img, .photo img { transition: transform 0.6s var(--ease); }
+@media (hover: hover) {
+  .grid a:hover .frame img, .tiles a:hover .frame img, .photo:hover img { transform: scale(1.04); }
+  .grid a:hover h3, .tiles a:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; }
+}
+.frame { overflow: hidden; }
+
+/* Menu underlines draw from the left, like a brush stroke. */
+.makers a, .cats a {
+  border-bottom: 0;
+  background: linear-gradient(var(--rule-deep), var(--rule-deep)) left bottom / 0 2px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size var(--settle) var(--ease);
+}
+.makers a:hover, .makers a[aria-current], .cats a:hover, .cats a[aria-current] { background-size: 100% 2px; }
+
+/* Dropdown and mobile menu */
+.sort summary::after { transition: transform var(--settle) var(--ease); }
+.sort[open] summary::after { transform: translateY(-20%) rotate(225deg); }
+.sort[open] > div, .menu[open] nav, .suggest:not([hidden]) { animation: unfold var(--settle) var(--ease); }
+@keyframes unfold { from { opacity: 0; transform: translateY(-0.4rem); } }
+
+/* Waiting */
+.progress { position: fixed; z-index: 20; top: 0; left: 0; width: 100%; height: 2px; background: var(--shu); transform: scaleX(0); transform-origin: left; opacity: 0; pointer-events: none; }
+.progress.on { opacity: 1; transform: scaleX(0.9); transition: transform 6s cubic-bezier(0.1, 0.8, 0.2, 1); }
+[aria-busy='true'] { cursor: progress; }
+button[aria-busy='true']::after { content: ''; display: inline-block; width: 0.8em; height: 0.8em; margin-left: 0.6em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: -0.05em; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* Confirmation: a seal pressed beside the message. */
+.done { display: flex; align-items: center; gap: 0.75rem; flex-basis: 100%; font-weight: 700; }
+.done::before, .status[data-state='ok']:not(:empty)::before {
+  content: '済';
+  flex: none; display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem;
+  background: var(--shu); color: var(--paper); border-radius: 18%;
+  font: 500 1.05rem/1 var(--mincho); transform: rotate(-4deg);
+  animation: stamp 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.status[data-state='ok']:not(:empty) { display: flex; align-items: center; gap: 0.75rem; }
+.status[data-state='error']:not(:empty) { animation: nudge 0.3s var(--ease); }
+@keyframes nudge { 30% { transform: translateX(-5px); } 65% { transform: translateX(4px); } }
+.bump { display: inline-block; animation: bump 0.5s var(--ease); }
+@keyframes bump { 35% { transform: scale(1.18); color: var(--shu); } }
+
+/* Quantity stepper */
+.stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--rule-deep); background: #fff; }
+.stepper button { flex: none; width: 2.6rem; padding: 0; background: none; color: var(--sumi); font-size: 1.15rem; }
+.stepper button:hover { background: var(--wash); }
+.stepper button:disabled { opacity: 0.3; cursor: default; }
+main .stepper input[type='number'] { width: 3rem; border: 0; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.lines li { transition: opacity var(--settle), transform var(--settle) var(--ease); }
+.lines li.leaving { opacity: 0; transform: translateX(-1.5rem); }
+
+.lines .quantity + form { margin-top: 0.5rem; }
+
+/* Colour previews on product cards */
+.dots span:not(.sr) { position: relative; transition: transform var(--quick) var(--ease), box-shadow var(--quick); }
+.dots span:not(.sr)::after { content: ''; position: absolute; inset: -0.35rem -0.2rem; }
+.dots span.picked { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--rule-deep); transform: scale(1.1); }
+
+/* Search suggestions */
+.search { position: relative; }
+.suggest { position: absolute; z-index: 8; left: -1px; top: calc(100% + 1px); width: max(100% + 2px, 20rem); max-width: 90vw; list-style: none; background: var(--paper); border: 1px solid var(--rule-deep); font-size: 0.875rem; text-align: left; }
+.suggest a { display: grid; grid-template-columns: 3rem 1fr auto; gap: 0.75rem; align-items: center; padding: 0.45rem 0.6rem; text-decoration: none; }
+.suggest a[aria-selected='true'], .suggest a:hover { background: var(--wash); }
+.suggest img { width: 3rem; height: 3rem; object-fit: contain; background: var(--tile); mix-blend-mode: multiply; }
+.suggest small { display: block; color: var(--soft); }
+.suggest .all, .suggest .none { display: block; padding: 0.65rem 0.6rem; border-top: 1px solid var(--wash); }
+
+/* Between pages: a soft crossfade, with the photo travelling from card to product. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(root) { animation: 0.16s ease both fade-out; }
+::view-transition-new(root) { animation: 0.26s ease 0.06s both fade-in; }
+::view-transition-group(photo) { animation-duration: 0.4s; animation-timing-function: var(--ease); }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+.product > .frame { view-transition-name: photo; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .grid a:hover .frame img, .tiles a:hover .frame img, .photo:hover img, .swatch:hover { transform: none; }
+}
+
+/* Long colour ranges wrap instead of widening the card. */
+.dots { flex-wrap: wrap; }
+
+/* The mobile menu styles its own links, so suggestions need theirs back. */
+.menu nav .suggest a { display: grid; padding: 0.45rem 0.6rem; border: 0; }
+.menu nav .suggest span { font-family: var(--gothic); color: inherit; }
+.menu nav .suggest small { font-family: var(--gothic); }
+.menu nav .suggest .all, .menu .suggest .none { display: block; }
+.menu .suggest { width: calc(100% + 2px); }
+
+@media (max-width: 900px) {
+  .grid, .listing .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feature .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foot > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  main > .about { grid-template-columns: 1fr; gap: 1.5rem; }
+}

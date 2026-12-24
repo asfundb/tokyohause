@@ -34,7 +34,7 @@ const image = selected.image ?? product.featuredImage;
         <img src={imageAt(image.url, 1100)} alt={image.altText ?? product.title} width="1100" height="1100" />
       )}
     </div>
-    <div>
+    <div data-info>
       <p class="brand"><a href={`/brands/${brandSlug(product.vendor)}`}>{product.vendor}</a></p>
       <h1>{product.title}</h1>
       <p class="price">{selected.price ? formatMoney(selected.price) : 'Price to come'}</p>

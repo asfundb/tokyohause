@@ -4,6 +4,7 @@ import '@fontsource/zen-kaku-gothic-new/400.css';
 import '@fontsource/zen-kaku-gothic-new/700.css';
 import '../styles/global.css';
 import '../styles/shop.css';
+import '../styles/motion.css';
 import SearchForm from '../components/SearchForm.astro';
 import { categories } from '../lib/categories';
 import { brandSlug, navBrands } from '../lib/brands';
@@ -37,8 +38,38 @@ const term = Astro.url.searchParams.get('q') ?? '';
     {isDemo && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#fbfbf7" />
+    <script is:inline>
+      // Lets the product photo travel between a card and its page during the page transition.
+      {
+        const card = (url) => {
+          const path = new URL(url).pathname;
+          if (!path.startsWith('/shop/')) return null;
+          return document.querySelector(`.grid a[href="${path}"] .frame, .grid a[href^="${path}?"] .frame`);
+        };
+        const travel = (frame, transition) => {
+          const main = document.querySelector('.product > .frame');
+          if (main) main.style.viewTransitionName = 'none';
+          frame.style.viewTransitionName = 'photo';
+          transition.finished.finally(() => {
+            frame.style.viewTransitionName = '';
+            if (main) main.style.viewTransitionName = '';
+          });
+        };
+        addEventListener('pageswap', (event) => {
+          const entry = event.viewTransition && event.activation?.entry;
+          const frame = entry && card(entry.url);
+          if (frame) travel(frame, event.viewTransition);
+        });
+        addEventListener('pagereveal', (event) => {
+          const from = event.viewTransition && window.navigation?.activation?.from;
+          const frame = from && !document.querySelector('.product') && card(from.url);
+          if (frame) travel(frame, event.viewTransition);
+        });
+      }
+    </script>
   </head>
   <body>
+    <div class="progress" aria-hidden="true"></div>
     <a class="skip" href="#main">Skip to content</a>
     {isDemo && <p class="demo">Preview. The shop isn’t open yet and nothing can be bought.</p>}
     <header class="masthead">
@@ -95,5 +126,6 @@ const term = Astro.url.searchParams.get('q') ?? '';
       </div>
       <p class="wrap legal">© {new Date().getFullYear()} tokyohause</p>
     </footer>
+    <script>import '../scripts/ui';</script>
   </body>
 </html>

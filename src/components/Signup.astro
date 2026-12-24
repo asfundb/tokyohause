@@ -21,8 +21,12 @@
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    const label = button.textContent;
     button.disabled = true;
+    button.textContent = 'Sending';
+    button.setAttribute('aria-busy', 'true');
     status.textContent = '';
+    delete status.dataset.state;
     try {
       const response = await fetch(form.action, {
         method: 'POST',
@@ -38,6 +42,8 @@
       status.dataset.state = 'error';
     } finally {
       button.disabled = false;
+      button.textContent = label;
+      button.removeAttribute('aria-busy');
     }
   });
 </script>
