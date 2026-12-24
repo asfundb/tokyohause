@@ -172,7 +172,8 @@ main button.link { flex: 0; background: none; color: var(--soft); padding: 0; fo
 }
 main > section.letter { padding-top: 0; margin-bottom: 2.5rem; }
 
-.brand-logo { display: block; max-width: 100%; width: auto; height: 2.5rem; object-fit: contain; }
+.brand-logo { display: block; width: auto; height: auto; max-width: min(100%, 8.5rem); max-height: 3.5rem; }
+.brands a { min-height: 6rem; height: 100%; align-items: center; }
 .brands-intro p { color: var(--soft); margin: -1rem 0 2rem; }
 .brand-rows { list-style: none; margin-top: 3rem; }
 .brand-rows > li { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding: 3rem 0; border-top: 1px solid var(--rule); scroll-margin-top: 1rem; }
@@ -200,5 +201,5 @@ main > section.letter { padding-top: 0; margin-bottom: 2.5rem; }
 mark { background: #fff1b8; color: var(--sumi); padding: 0 0.2em; }
 @media (max-width: 560px) {
   .brands { grid-template-columns: repeat(2, 1fr); }
-  .brands a { padding: 1rem 0.5rem; font-size: 1.05rem; height: 100%; align-items: center; }
+  .brands a { padding: 1rem 0.5rem; font-size: 1.05rem; height: 100%; }
 }

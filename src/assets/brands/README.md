@@ -9,3 +9,11 @@ brand's page address:
 - `travelers-company.svg`
 
 `.png` and `.webp` work too. A brand without a file shows its name in type.
+
+## Where the current files came from
+
+- `midori.svg`, `travelers-company.svg`: designphil.co.jp
+- `penco.png`: hightide.co.jp
+
+These are the owners' trademarks. Confirm you may use them, as a stockist,
+before publishing. `md-paper` has no file yet.
