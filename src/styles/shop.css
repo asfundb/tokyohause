@@ -49,10 +49,24 @@ main > .hero { display: grid; grid-template-columns: 1fr 1.35fr; align-items: ce
 .hero h1 { font-size: clamp(2.4rem, 4.4vw, 3.75rem); max-width: 12ch; }
 .pitch > p { margin-top: 1.25rem; max-width: 28rem; color: var(--soft); }
 .showcase { display: flex; align-items: stretch; gap: 1rem; }
-.carousel { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.slides { flex: 1; display: flex; }
-.slides > .photo:nth-child(n + 2), .pager { display: none; }
-.photo { position: relative; flex: 1; min-width: 0; background: var(--tile); }
+.carousel { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.slides { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.slides::-webkit-scrollbar { display: none; }
+.photo { position: relative; flex: 0 0 100%; min-width: 0; background: var(--tile); scroll-snap-align: start; }
+/* Arrows at the sides, dots and pause in the bottom corner of the photo. */
+.carousel button { flex: none; display: grid; place-items: center; padding: 0; border: 0; cursor: pointer; }
+.carousel svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.carousel .arrow { position: absolute; top: calc(50% - 1.375rem); width: 2.75rem; height: 2.75rem; background: var(--paper); color: var(--sumi); opacity: 0.9; }
+.carousel .arrow:hover { background: var(--sumi); color: var(--paper); opacity: 1; }
+.arrow.prev { left: 0.75rem; }
+.arrow.next { right: 0.75rem; }
+.pager { display: flex; position: absolute; right: 0; bottom: 0; background: var(--paper); padding: 0 0.25rem; }
+.carousel .pager button { width: 1.5rem; height: 2.25rem; background: none; color: var(--sumi); }
+.pager button:not(.pause)::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--rule); }
+.pager button[aria-current]::before { background: var(--sumi) !important; }
+.pause svg { width: 0.9rem !important; }
+.pause .play, .pause[data-stopped] .bars { display: none; }
+.pause[data-stopped] .play { display: block; }
 .photo img { display: block; width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; mix-blend-mode: multiply; }
 .photo span { position: absolute; left: 0; bottom: 0; padding: 0.5rem 0.9rem; background: var(--paper); font-size: 0.875rem; }
 .showcase .sheet { flex: none; display: flex; --cell: clamp(1.5rem, 2.6vw, 2.4rem); }
@@ -218,13 +232,11 @@ main button.link { flex: 0; background: none; color: var(--soft); padding: 0; fo
   .pitch > p { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.55; }
   .pitch .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1rem; }
   .pitch .button { padding: 0.65rem 1.1rem; font-size: 0.9375rem; }
-  .slides { gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .slides::-webkit-scrollbar { display: none; }
-  .slides > .photo:nth-child(n) { display: block; flex: 0 0 86%; scroll-snap-align: start; }
-  .pager { display: flex; justify-content: center; margin-top: 0.5rem; }
-  .pager button { flex: none; width: 1.75rem; height: 2rem; padding: 0; border: 0; background: none; cursor: pointer; }
-  .pager button::before { content: ''; display: block; width: 0.45rem; height: 0.45rem; margin: auto; border-radius: 50%; background: var(--rule); }
-  .pager button[aria-current]::before { background: var(--sumi); }
+  .slides { gap: 0.75rem; }
+  .slides > .photo { flex-basis: 86%; }
+  .pager { position: static; justify-content: center; background: none; margin-top: 0.5rem; }
+  .carousel .pager button { width: 1.75rem; height: 2rem; }
+  .carousel .arrow, .carousel .pager .pause { display: none; }
   .lines li { grid-template-columns: 5rem 1fr; }
   .lines li > p { grid-column: 2; }
 }

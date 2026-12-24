@@ -67,9 +67,20 @@ const brands = listBrands(products);
             ))}
           </div>
           {heroes.length > 1 && (
-            <div class="pager">
-              {heroes.map((product, index) => <button type="button" aria-label={`Show ${product.title}`} aria-current={index ? undefined : 'true'} />)}
-            </div>
+            <>
+              <button type="button" class="arrow prev" data-step="-1" aria-label="Previous product">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+              </button>
+              <button type="button" class="arrow next" data-step="1" aria-label="Next product">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+              </button>
+              <div class="pager">
+                {heroes.map((product, index) => <button type="button" aria-label={`Show ${product.title}`} aria-current={index ? undefined : 'true'} />)}
+                <button type="button" class="pause" aria-label="Pause slideshow">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M9 6v12M15 6v12" /><path class="play" d="M8 5l11 7-11 7z" /></svg>
+                </button>
+              </div>
+            </>
           )}
         </div>
       )}
@@ -163,17 +174,55 @@ const brands = listBrands(products);
 </Shop>
 
 <script>
-  // Dots for the hero carousel on small screens. Swiping works without this.
-  const slides = document.querySelector<HTMLElement>('.slides');
-  const dots = [...document.querySelectorAll<HTMLButtonElement>('.pager button')];
-  if (slides && dots.length) {
+  // The hero carousel. Swiping and scrolling work without this.
+  const carousel = document.querySelector<HTMLElement>('.carousel');
+  const slides = carousel?.querySelector<HTMLElement>('.slides');
+  const dots = [...document.querySelectorAll<HTMLButtonElement>('.pager button:not(.pause)')];
+  if (carousel && slides && dots.length) {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const wide = matchMedia('(min-width: 561px)');
     const offset = (index: number) => (slides.children[index] as HTMLElement).offsetLeft - (slides.children[0] as HTMLElement).offsetLeft;
-    dots.forEach((dot, index) => dot.addEventListener('click', () => slides.scrollTo({ left: offset(index), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
+    let current = 0;
+    const mark = (index: number) => {
+      current = index;
+      dots.forEach((dot, at) => dot.toggleAttribute('aria-current', at === index));
+    };
+    const go = (index: number) => {
+      const to = (index + dots.length) % dots.length;
+      mark(to);
+      slides.scrollTo({ left: offset(to), behavior: calm.matches ? 'auto' : 'smooth' });
+    };
+    dots.forEach((dot, index) => dot.addEventListener('click', () => go(index)));
+    carousel.querySelectorAll<HTMLButtonElement>('.arrow').forEach((arrow) => arrow.addEventListener('click', () => go(current + Number(arrow.dataset.step))));
+    // Follows a swipe or trackpad scroll once it comes to rest.
+    let settle: number | undefined;
     slides.addEventListener('scroll', () => {
-      const end = slides.scrollLeft + slides.clientWidth >= slides.scrollWidth - 2;
-      let current = dots.length - 1;
-      if (!end) dots.forEach((_, index) => { if (Math.abs(offset(index) - slides.scrollLeft) < Math.abs(offset(current) - slides.scrollLeft)) current = index; });
-      dots.forEach((dot, index) => dot.toggleAttribute('aria-current', index === current));
+      clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        const end = slides.scrollLeft + slides.clientWidth >= slides.scrollWidth - 2;
+        let nearest = dots.length - 1;
+        if (!end) dots.forEach((_, index) => { if (Math.abs(offset(index) - slides.scrollLeft) < Math.abs(offset(nearest) - slides.scrollLeft)) nearest = index; });
+        mark(nearest);
+      }, 90);
     }, { passive: true });
+
+    // Moves on by itself on wider screens. It waits while you're using it or it's out of view.
+    const pause = carousel.querySelector<HTMLButtonElement>('.pause')!;
+    let stopped = calm.matches;
+    let seen = true;
+    let timer: number | undefined;
+    const play = () => {
+      clearTimeout(timer);
+      pause.toggleAttribute('data-stopped', stopped);
+      pause.setAttribute('aria-label', stopped ? 'Play slideshow' : 'Pause slideshow');
+      const busy = carousel.matches(':hover') || carousel.querySelector(':focus-visible');
+      if (stopped || busy || !seen || document.hidden || !wide.matches) return;
+      timer = window.setTimeout(() => { go(current + 1); play(); }, 5000);
+    };
+    pause.addEventListener('click', () => { stopped = !stopped; play(); });
+    ['pointerenter', 'pointerleave', 'focusin', 'focusout', 'click'].forEach((type) => carousel.addEventListener(type, () => setTimeout(play)));
+    document.addEventListener('visibilitychange', play);
+    wide.addEventListener('change', play);
+    new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; play(); }, { threshold: 0.5 }).observe(carousel);
   }
 </script>
