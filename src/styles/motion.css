@@ -7,10 +7,10 @@
 }
 
 /* Hover and press */
-a, summary, button, .go, .choice, .swatch, .search, .field, .brands a {
+a, summary, button, .go, .choice, .swatch, .thumb, .search, .field, .brands a {
   transition: color var(--quick), background-color var(--quick), border-color var(--quick), box-shadow var(--quick), transform var(--quick) var(--ease);
 }
-button:active, .button:active, .grid a:active .go, .choice:active, .swatch:active { transform: scale(0.96); }
+button:active, .button:active, .grid a:active .go, .choice:active, .swatch:active, .thumb:active { transform: scale(0.96); }
 .swatch:hover { transform: scale(1.12); }
 .grid .frame img, .tiles .frame img, .photo img { transition: transform 0.6s var(--ease); }
 @media (hover: hover) {

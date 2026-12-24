@@ -44,7 +44,7 @@ const image = selected.image ?? product.featuredImage;
       ) : selected.availableForSale ? (
         <form action="/api/cart" method="post" class="buy">
           <input type="hidden" name="variantId" value={selected.id} />
-          <label>Quantity <input type="number" name="quantity" value="1" min="1" max="99" required /></label>
+          <label><span class="sr">Quantity</span><input type="number" name="quantity" value="1" min="1" max="99" required /></label>
           <button type="submit">Add to basket</button>
         </form>
       ) : (

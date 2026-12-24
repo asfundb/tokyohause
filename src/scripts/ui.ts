@@ -46,6 +46,11 @@ async function choose(link: HTMLAnchorElement) {
   const info = find('[data-info]')!;
   const label = link.title;
   info.setAttribute('aria-busy', 'true');
+  // Mark the choice straight away, before the new details arrive.
+  const option = link.closest('.option')!;
+  option.querySelectorAll('a').forEach((other) => other.removeAttribute('aria-current'));
+  link.setAttribute('aria-current', 'true');
+  find('strong', option)!.textContent = label;
   wait();
   try {
     const page = await fetchPage(url);
@@ -318,7 +323,8 @@ document.addEventListener('submit', (event) => {
   const button = (event.submitter ?? find('button[type="submit"]', form)) as HTMLButtonElement;
   if (form.matches('.buy')) {
     event.preventDefault();
-    add(form, button);
+    // While a new choice is loading, the form still holds the old one.
+    if (!form.closest('[aria-busy="true"]')) add(form, button);
     return;
   }
   if (drawer?.contains(form)) {

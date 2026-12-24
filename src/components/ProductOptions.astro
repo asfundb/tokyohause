@@ -1,6 +1,7 @@
 ---
-// Colour swatches and size choices. Each choice is a link to the matching variant.
-import type { Product, Variant } from '../lib/shopify';
+// Colour and size choices. Each choice is a link to the matching variant.
+// Colours show as a swatch, or as a photo of that variant when Shopify has no swatch colour.
+import { imageAt, type Product, type Variant } from '../lib/shopify';
 
 interface Props { product: Product; selected: Variant }
 const { product, selected } = Astro.props;
@@ -17,28 +18,35 @@ const variantWith = (name: string, value: string) => {
 const options = product.options.filter((option) => option.name !== 'Title');
 ---
 
-{options.map((option) => (
-  <div class="option">
-    <p>{option.name}: <strong>{chosen.get(option.name)}</strong></p>
-    <ul>
-      {option.optionValues.map(({ name, swatch }) => {
-        const target = variantWith(option.name, name);
-        if (!target) return null;
-        return (
+{options.map((option) => {
+  const values = option.optionValues
+    .map(({ name, swatch }) => ({ name, color: swatch?.color, target: variantWith(option.name, name) }))
+    .filter((value) => value.target);
+  // Photos only help if every choice has its own.
+  const photos = /colou?r|design|pattern/i.test(option.name)
+    && values.every((value) => !value.color && value.target!.image)
+    && new Set(values.map((value) => value.target!.image!.url)).size === values.length;
+  const swatches = values.every((value) => value.color);
+  return (
+    <div class="option">
+      <p>{option.name}<strong>{chosen.get(option.name)}</strong></p>
+      <ul class={swatches ? 'swatches' : photos ? 'thumbs' : 'choices'}>
+        {values.map(({ name, color, target }) => (
           <li>
             <a
-              class={swatch?.color ? 'swatch' : 'choice'}
-              style={swatch?.color ? `--swatch: ${swatch.color}` : undefined}
-              href={`?v=${encodeURIComponent(target.id)}`}
+              class={swatches ? 'swatch' : photos ? 'thumb' : 'choice'}
+              style={swatches ? `--swatch: ${color}` : undefined}
+              href={`?v=${encodeURIComponent(target!.id)}`}
               aria-current={chosen.get(option.name) === name ? 'true' : undefined}
               title={name}
               rel="nofollow"
             >
-              <span class={swatch?.color ? 'sr' : undefined}>{name}</span>
+              {photos && <img src={imageAt(target!.image!.url, 200)} alt="" width="200" height="200" />}
+              <span class={swatches || photos ? 'sr' : undefined}>{name}</span>
             </a>
           </li>
-        );
-      })}
-    </ul>
-  </div>
-))}
+        ))}
+      </ul>
+    </div>
+  );
+})}
