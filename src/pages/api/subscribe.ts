@@ -12,21 +12,30 @@ const FILE = process.env.SIGNUPS_FILE ?? join(homedir(), 'tokyohause-data', 'sig
 // Must start with a letter or number, so a cell can't run as a spreadsheet formula.
 const EMAIL = /^[a-z0-9][a-z0-9._%+-]*@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 
-// Emails you about a new sign-up. The address is already saved, so a failure here only gets logged.
-async function notify(email: string) {
-  if (!RESEND_API_KEY || !NOTIFY_EMAIL) return;
+// A failure here only gets logged: the address is already saved.
+async function resend(path: string, body: object, what: string) {
   try {
-    const response = await fetch('https://api.resend.com/emails', {
+    const response = await fetch(`https://api.resend.com/${path}`, {
       method: 'POST',
       headers: { authorization: `Bearer ${RESEND_API_KEY}`, 'content-type': 'application/json' },
-      // Resend's shared sender only delivers to the address that owns the Resend account.
-      body: JSON.stringify({ from: 'tokyohause <onboarding@resend.dev>', to: NOTIFY_EMAIL, subject: 'New sign-up on tokyohause', text: `${email} just signed up.` }),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) console.error('Could not send the sign-up alert', response.status, await response.text());
+    if (!response.ok) console.error(`Could not ${what}`, response.status, await response.text());
   } catch (error) {
-    console.error('Could not send the sign-up alert', error);
+    console.error(`Could not ${what}`, error);
   }
+}
+
+// Adds a new sign-up to your Resend contacts and emails you about it.
+async function tell(email: string) {
+  if (!RESEND_API_KEY) return;
+  await Promise.all([
+    // Needs an API key with full access; a sending-only key can't add contacts.
+    resend('contacts', { email, unsubscribed: false }, 'add the sign-up to Resend contacts'),
+    // Resend's shared sender only delivers to the address that owns the Resend account.
+    NOTIFY_EMAIL && resend('emails', { from: 'tokyohause <onboarding@resend.dev>', to: NOTIFY_EMAIL, subject: 'New sign-up on tokyohause', text: `${email} just signed up.` }, 'send the sign-up alert'),
+  ]);
 }
 
 export const POST: APIRoute = async ({ request }) => {
@@ -61,8 +70,8 @@ export const POST: APIRoute = async ({ request }) => {
     });
     if (!existing.split('\n').some((line) => line.startsWith(`${email},`))) {
       await appendFile(FILE, `${email},${new Date().toISOString()}\n`, { mode: 0o600 });
-      // Not awaited, so the visitor isn't kept waiting for the email.
-      void notify(email);
+      // Not awaited, so the visitor isn't kept waiting for Resend.
+      void tell(email);
     }
   } catch (error) {
     console.error('Could not save signup', error);
