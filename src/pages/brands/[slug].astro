@@ -1,0 +1,27 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import Listing from '../../components/Listing.astro';
+import { brandSlug } from '../../lib/brands';
+import { getProducts, type ProductSummary } from '../../lib/shopify';
+
+export const prerender = false;
+
+let products: ProductSummary[] = [];
+let failed = false;
+try {
+  products = (await getProducts()).filter((product) => brandSlug(product.vendor) === Astro.params.slug);
+} catch (error) {
+  console.error('Could not load brand', error);
+  failed = true;
+  Astro.response.status = 502;
+}
+if (!failed && products.length === 0) return new Response('Brand not found', { status: 404 });
+
+const name = products[0]?.vendor ?? 'Brand';
+---
+
+<Shop title={name}>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><a href="/brands">Brands</a></nav>
+  <div class="title"><h1>{name}</h1></div>
+  <Listing products={products} failed={failed} />
+</Shop>

@@ -19,8 +19,9 @@ if (count === undefined && cartId) {
 const links = [
   { href: '/shop', title: 'New in', ja: '新着' },
   ...categories.map(({ handle, title, ja }) => ({ href: `/collections/${handle}`, title, ja })),
+  { href: '/brands', title: 'Brands', ja: 'ブランド' },
 ];
-const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefined);
+const current = (href: string) => (Astro.url.pathname === href || Astro.url.pathname.startsWith(`${href}/`) && href === '/brands' ? 'page' : undefined);
 const term = Astro.url.searchParams.get('q') ?? '';
 ---
 

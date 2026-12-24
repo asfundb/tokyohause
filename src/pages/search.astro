@@ -22,7 +22,7 @@ if (term) {
 <Shop title="Search">
   <div class="title"><h1>{term ? `Results for “${term}”` : 'Search'}</h1></div>
   <form class="search large" action="/search" method="get" role="search">
-    <input type="search" name="q" value={term} placeholder="Try pen, notebook or tape" aria-label="Search the shop" required />
+    <input type="search" name="q" value={term} placeholder="Try a product or brand name" aria-label="Search the shop" required />
     <button type="submit">Search</button>
   </form>
   {failed && <p class="notice" role="alert">Search isn’t working just now. Please try again.</p>}

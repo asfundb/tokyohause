@@ -31,3 +31,7 @@ site runs (or in `.env` locally):
 Also create a collection for each category in `src/lib/categories.ts`.
 
 Don't merge into `main` before those are set: `main` deploys to tokyohause.com.
+
+Brand pages come from each product's Vendor field in Shopify. The demo assigns
+real brand names to sample products (`src/lib/brands.ts`), so don't publish it
+in demo mode.

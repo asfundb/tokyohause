@@ -1,0 +1,36 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import { listBrands } from '../../lib/brands';
+import { getProducts, type ProductSummary } from '../../lib/shopify';
+
+export const prerender = false;
+
+let products: ProductSummary[] = [];
+let failed = false;
+try {
+  products = await getProducts();
+} catch (error) {
+  console.error('Could not load brands', error);
+  failed = true;
+  Astro.response.status = 502;
+}
+
+const all = listBrands(products);
+// Letter headings only help once the list is long.
+const groups = Map.groupBy(all, (brand) => (all.length > 12 ? brand.name[0].toUpperCase() : ''));
+---
+
+<Shop title="Brands">
+  <div class="title"><h1>Brands</h1><span lang="ja">ブランド</span></div>
+  {failed && <p class="notice">We couldn’t load the brands. Refresh the page to try again.</p>}
+  {[...groups].map(([letter, brands]) => (
+    <section class="letter" aria-label={letter ? `Brands starting with ${letter}` : 'All brands'}>
+      {letter && <h2>{letter}</h2>}
+      <ul class="brands">
+        {brands.map((brand) => (
+          <li><a href={`/brands/${brand.slug}`}>{brand.name}<small>{brand.count}</small></a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Shop>

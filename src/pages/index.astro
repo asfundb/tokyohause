@@ -4,6 +4,7 @@ import Manuscript from '../components/Manuscript.astro';
 import ProductGrid from '../components/ProductGrid.astro';
 import Signup from '../components/Signup.astro';
 import { categories } from '../lib/categories';
+import { listBrands } from '../lib/brands';
 import { formatMoney, getCategoryProducts, getProducts, imageAt, type ProductSummary } from '../lib/shopify';
 
 export const prerender = false;
@@ -33,6 +34,7 @@ const [featured] = take([...shelf('notebooks').filter((product) => product.produ
 const letters = take(shelf('paper'), 3);
 const newest = take(products, 4);
 const small = take([...products].sort((a, b) => price(a) - price(b)), 4);
+const brands = listBrands(products);
 ---
 
 <Shop>
@@ -82,6 +84,15 @@ const small = take([...products].sort((a, b) => price(a) - price(b)), 4);
       })}
     </ul>
   </section>
+
+  {brands.length > 0 && (
+    <section aria-labelledby="by-brand">
+      <div class="heading"><h2 id="by-brand">Shop by brand</h2><a href="/brands">All brands</a></div>
+      <ul class="brands">
+        {brands.slice(0, 8).map((brand) => <li><a href={`/brands/${brand.slug}`}>{brand.name}</a></li>)}
+      </ul>
+    </section>
+  )}
 
   {letters.length > 0 && (
     <section class="feature" aria-labelledby="letters">

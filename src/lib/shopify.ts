@@ -1,3 +1,4 @@
+import { brandSearchKey, demoBrands } from './brands';
 import { categories } from './categories';
 import { SHOPIFY_PRIVATE_TOKEN, SHOPIFY_STORE_DOMAIN } from 'astro:env/server';
 
@@ -7,8 +8,13 @@ const DEMO_DOMAIN = 'snacks-and-stationery-murmure.mock.shop';
 export const isDemo = !SHOPIFY_STORE_DOMAIN;
 // The demo catalogue also sells snacks, so only its stationery is shown.
 const demoTypes = new Set(categories.flatMap((category) => category.demoTypes));
+const withBrand = <T extends ProductSummary>(product: T): T => {
+  if (!isDemo) return product;
+  const brand = Object.entries(demoBrands).find(([, types]) => types.includes(product.productType));
+  return { ...product, vendor: brand?.[0] ?? product.vendor };
+};
 const shown = <T extends ProductSummary>(products: T[]) =>
-  isDemo ? products.filter((product) => demoTypes.has(product.productType)) : products;
+  (isDemo ? products.filter((product) => demoTypes.has(product.productType)) : products).map(withBrand);
 
 export type Money = { amount: string; currencyCode: string };
 export type Image = { url: string; altText: string | null; width: number; height: number };
@@ -16,6 +22,7 @@ export type ProductSummary = {
   handle: string;
   title: string;
   productType: string;
+  vendor: string;
   createdAt: string;
   featuredImage: Image | null;
   priceRange: { minVariantPrice: Money; maxVariantPrice: Money };
@@ -55,15 +62,27 @@ async function storefront<T>(query: string, variables: Record<string, unknown> =
 
 const MONEY = 'amount currencyCode';
 const IMAGE = 'url altText width height';
-const SUMMARY = `handle title productType createdAt featuredImage { ${IMAGE} } priceRange { minVariantPrice { ${MONEY} } maxVariantPrice { ${MONEY} } }`;
+const SUMMARY = `handle title productType vendor createdAt featuredImage { ${IMAGE} } priceRange { minVariantPrice { ${MONEY} } maxVariantPrice { ${MONEY} } }`;
 const CART = `id checkoutUrl totalQuantity cost { subtotalAmount { ${MONEY} } }
   lines(first: 100) { nodes { id quantity cost { totalAmount { ${MONEY} } }
     merchandise { ... on ProductVariant { title image { ${IMAGE} } product { handle title } } } } }`;
 
 /** Every product, newest first. */
 export async function getProducts(): Promise<ProductSummary[]> {
-  const data = await storefront<{ products: { nodes: ProductSummary[] } }>(`{ products(first: 100) { nodes { ${SUMMARY} } } }`);
-  return shown(data.products.nodes).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const all: ProductSummary[] = [];
+  let after: string | null = null;
+  // Shopify returns at most 250 at a time. Twenty pages covers 5,000 products.
+  for (let page = 0; page < 20; page++) {
+    const data: { products: { nodes: ProductSummary[]; pageInfo: { hasNextPage: boolean; endCursor: string } } } =
+      await storefront(
+        `query($after: String) { products(first: 250, after: $after) { nodes { ${SUMMARY} } pageInfo { hasNextPage endCursor } } }`,
+        { after },
+      );
+    all.push(...data.products.nodes);
+    if (!data.products.pageInfo.hasNextPage) break;
+    after = data.products.pageInfo.endCursor;
+  }
+  return shown(all).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function getCategoryProducts(handle: string): Promise<ProductSummary[]> {
@@ -77,11 +96,17 @@ export async function getCategoryProducts(handle: string): Promise<ProductSummar
 }
 
 export async function searchProducts(term: string): Promise<ProductSummary[]> {
-  const data = await storefront<{ search: { nodes: ProductSummary[] } }>(
-    `query($term: String!) { search(query: $term, types: PRODUCT, first: 50) { nodes { ... on Product { ${SUMMARY} } } } }`,
-    { term },
-  );
-  return shown(data.search.nodes);
+  const [data, all] = await Promise.all([
+    storefront<{ search: { nodes: ProductSummary[] } }>(
+      `query($term: String!) { search(query: $term, types: PRODUCT, first: 50) { nodes { ... on Product { ${SUMMARY} } } } }`,
+      { term },
+    ),
+    getProducts(),
+  ]);
+  const wanted = brandSearchKey(term);
+  const byBrand = all.filter((product) => brandSearchKey(product.vendor).includes(wanted));
+  const results = [...byBrand, ...shown(data.search.nodes)];
+  return [...new Map(results.map((product) => [product.handle, product])).values()];
 }
 
 export async function getProduct(handle: string): Promise<Product | null> {
@@ -90,7 +115,7 @@ export async function getProduct(handle: string): Promise<Product | null> {
       variants(first: 100) { nodes { id title availableForSale price { ${MONEY} } } } } }`,
     { handle },
   );
-  return data.product;
+  return data.product && withBrand(data.product);
 }
 
 export async function getCart(id: string, buyerIp?: string): Promise<Cart | null> {

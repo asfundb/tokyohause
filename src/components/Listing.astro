@@ -1,23 +1,36 @@
 ---
 // A product list with a sort control, shared by the shop and category pages.
 import ProductGrid from './ProductGrid.astro';
+import { listBrands } from '../lib/brands';
 import type { ProductSummary } from '../lib/shopify';
 
 interface Props { products: ProductSummary[]; failed: boolean }
 const { products, failed } = Astro.props;
 
+const brands = listBrands(products);
+const chosen = Astro.url.searchParams.get('brand') ?? '';
+
 const sort = Astro.url.searchParams.get('sort') ?? 'new';
 const price = (product: ProductSummary) => Number(product.priceRange.minVariantPrice.amount);
-const sorted = [...products];
+const sorted = products.filter((product) => !chosen || product.vendor === chosen);
 if (sort === 'low') sorted.sort((a, b) => price(a) - price(b));
 if (sort === 'high') sorted.sort((a, b) => price(b) - price(a));
 ---
 
 {failed && <p class="notice">We couldn’t load the products. Refresh the page to try again.</p>}
-{!failed && products.length === 0 && <p class="notice">There’s nothing on this shelf yet. <a href="/shop">See everything</a>.</p>}
+{!failed && sorted.length === 0 && <p class="notice">There’s nothing on this shelf yet. <a href="/shop">See everything</a>.</p>}
 {products.length > 0 && (
   <form class="sort" method="get">
-    <p>{products.length} {products.length === 1 ? 'item' : 'items'}</p>
+    <p>{sorted.length} {sorted.length === 1 ? 'item' : 'items'}</p>
+    {brands.length > 1 && (
+      <label>
+        Brand
+        <select name="brand">
+          <option value="">All brands</option>
+          {brands.map(({ name }) => <option value={name} selected={name === chosen}>{name}</option>)}
+        </select>
+      </label>
+    )}
     <label>
       Sort by
       <select name="sort">
@@ -26,7 +39,7 @@ if (sort === 'high') sorted.sort((a, b) => price(b) - price(a));
         <option value="high" selected={sort === 'high'}>Price, high to low</option>
       </select>
     </label>
-    <button type="submit">Sort</button>
+    <button type="submit">Apply</button>
   </form>
 )}
 <ProductGrid products={sorted} />

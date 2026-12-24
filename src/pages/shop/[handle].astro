@@ -2,6 +2,7 @@
 import Shop from '../../layouts/Shop.astro';
 import ProductGrid from '../../components/ProductGrid.astro';
 import { categories } from '../../lib/categories';
+import { brandSlug } from '../../lib/brands';
 import { formatMoney, getCategoryProducts, getProduct, imageAt } from '../../lib/shopify';
 
 export const prerender = false;
@@ -29,6 +30,7 @@ const available = variants.filter((variant) => variant.availableForSale);
       )}
     </div>
     <div>
+      <p class="brand"><a href={`/brands/${brandSlug(product.vendor)}`}>{product.vendor}</a></p>
       <h1>{product.title}</h1>
       <p class="price">{formatMoney((available[0] ?? variants[0]).price)}</p>
       {available.length ? (
