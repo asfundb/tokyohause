@@ -46,7 +46,8 @@ main h2 { margin-bottom: 1.75rem; }
 
 /* Home */
 main > .hero { display: grid; grid-template-columns: 1fr 1.35fr; align-items: center; gap: clamp(2rem, 4vw, 4rem); padding-top: 2.5rem; }
-.hero h1 { font-size: clamp(2.4rem, 4.4vw, 3.75rem); max-width: 12ch; }
+.hero h1 { font-size: clamp(2.2rem, 3.8vw, 3.25rem); }
+.hero h1 span { display: block; }
 .pitch > p { margin-top: 1.25rem; max-width: 28rem; color: var(--soft); }
 .showcase { display: flex; align-items: stretch; gap: 1rem; }
 .carousel { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -228,7 +229,7 @@ main button.link { flex: 0; background: none; color: var(--soft); padding: 0; fo
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .showcase .sheet { display: none; }
   main > .hero { gap: 1.25rem; padding-top: 1.25rem; }
-  .hero h1 { font-size: 2rem; max-width: 16ch; }
+  .hero h1 { font-size: 2rem; }
   .pitch > p { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.55; }
   .pitch .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1rem; }
   .pitch .button { padding: 0.65rem 1.1rem; font-size: 0.9375rem; }
