@@ -49,6 +49,9 @@ main > .hero { display: grid; grid-template-columns: 1fr 1.35fr; align-items: ce
 .hero h1 { font-size: clamp(2.4rem, 4.4vw, 3.75rem); max-width: 12ch; }
 .pitch > p { margin-top: 1.25rem; max-width: 28rem; color: var(--soft); }
 .showcase { display: flex; align-items: stretch; gap: 1rem; }
+.carousel { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.slides { flex: 1; display: flex; }
+.slides > .photo:nth-child(n + 2), .pager { display: none; }
 .photo { position: relative; flex: 1; min-width: 0; background: var(--tile); }
 .photo img { display: block; width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; mix-blend-mode: multiply; }
 .photo span { position: absolute; left: 0; bottom: 0; padding: 0.5rem 0.9rem; background: var(--paper); font-size: 0.875rem; }
@@ -202,6 +205,18 @@ main button.link { flex: 0; background: none; color: var(--soft); padding: 0; fo
   .wordmark span { letter-spacing: 0.25em; }
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .showcase .sheet { display: none; }
+  main > .hero { gap: 1.25rem; padding-top: 1.25rem; }
+  .hero h1 { font-size: 2rem; max-width: 16ch; }
+  .pitch > p { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.55; }
+  .pitch .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1rem; }
+  .pitch .button { padding: 0.65rem 1.1rem; font-size: 0.9375rem; }
+  .slides { gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .slides::-webkit-scrollbar { display: none; }
+  .slides > .photo:nth-child(n) { display: block; flex: 0 0 86%; scroll-snap-align: start; }
+  .pager { display: flex; justify-content: center; margin-top: 0.5rem; }
+  .pager button { flex: none; width: 1.75rem; height: 2rem; padding: 0; border: 0; background: none; cursor: pointer; }
+  .pager button::before { content: ''; display: block; width: 0.45rem; height: 0.45rem; margin: auto; border-radius: 50%; background: var(--rule); }
+  .pager button[aria-current]::before { background: var(--sumi); }
   .lines li { grid-template-columns: 5rem 1fr; }
   .lines li > p { grid-column: 2; }
 }

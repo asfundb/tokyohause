@@ -31,7 +31,13 @@ const take = (list: ProductSummary[], count: number) => {
 };
 const price = (product: ProductSummary) => Number(product.priceRange?.minVariantPrice.amount ?? 0);
 
-const [featured] = take([...shelf('notebooks').filter((product) => /Planner|Leather/.test(product.productType)), ...products], 1);
+// The hero leads with one product, then one from each other maker for the mobile carousel.
+const candidates = [...shelf('notebooks').filter((product) => /Planner|Leather/.test(product.productType)), ...shelf('notebooks'), ...products];
+const makers = new Set<string>();
+const heroes = take(
+  candidates.filter((product) => product.featuredImage && !makers.has(product.vendor) && makers.add(product.vendor)),
+  4,
+);
 const letters = take(shelf('paper'), 3);
 const newest = take(products, 4);
 // Without prices there is no way to tell which gifts are small.
@@ -50,15 +56,35 @@ const brands = listBrands(products);
       </div>
     </div>
     <div class="showcase">
-      {featured?.featuredImage && (
-        <a class="photo" href={`/shop/${featured.handle}`}>
-          <img src={imageAt(featured.featuredImage.url, 1100)} alt={featured.title} width="1100" height="1100" fetchpriority="high" />
-          <span>{featured.title}{featured.priceRange && `, ${formatMoney(featured.priceRange.minVariantPrice)}`}</span>
-        </a>
+      {heroes.length > 0 && (
+        <div class="carousel">
+          <div class="slides" role="group" aria-label="Featured products">
+            {heroes.map((product, index) => (
+              <a class="photo" href={`/shop/${product.handle}`}>
+                <img src={imageAt(product.featuredImage!.url, 1100)} alt={product.title} width="1100" height="1100" fetchpriority={index ? undefined : 'high'} loading={index ? 'lazy' : undefined} />
+                <span>{product.title}{product.priceRange && `, ${formatMoney(product.priceRange.minVariantPrice)}`}</span>
+              </a>
+            ))}
+          </div>
+          {heroes.length > 1 && (
+            <div class="pager">
+              {heroes.map((product, index) => <button type="button" aria-label={`Show ${product.title}`} aria-current={index ? undefined : 'true'} />)}
+            </div>
+          )}
+        </div>
       )}
       <Manuscript />
     </div>
   </section>
+
+  {brands.length > 0 && (
+    <section aria-labelledby="by-brand">
+      <div class="heading"><h2 id="by-brand">Shop by brand</h2><a href="/brands">All brands</a></div>
+      <ul class="brands">
+        {brands.slice(0, 8).map((brand) => <li><a href={`/brands/${brand.slug}`}><BrandLogo name={brand.name} /></a></li>)}
+      </ul>
+    </section>
+  )}
 
   {newest.length > 0 && (
     <section aria-labelledby="new-in">
@@ -86,15 +112,6 @@ const brands = listBrands(products);
       })}
     </ul>
   </section>
-
-  {brands.length > 0 && (
-    <section aria-labelledby="by-brand">
-      <div class="heading"><h2 id="by-brand">Shop by brand</h2><a href="/brands">All brands</a></div>
-      <ul class="brands">
-        {brands.slice(0, 8).map((brand) => <li><a href={`/brands/${brand.slug}`}><BrandLogo name={brand.name} /></a></li>)}
-      </ul>
-    </section>
-  )}
 
   {letters.length > 0 && (
     <section class="feature" aria-labelledby="letters">
@@ -144,3 +161,19 @@ const brands = listBrands(products);
     <Signup />
   </section>
 </Shop>
+
+<script>
+  // Dots for the hero carousel on small screens. Swiping works without this.
+  const slides = document.querySelector<HTMLElement>('.slides');
+  const dots = [...document.querySelectorAll<HTMLButtonElement>('.pager button')];
+  if (slides && dots.length) {
+    const offset = (index: number) => (slides.children[index] as HTMLElement).offsetLeft - (slides.children[0] as HTMLElement).offsetLeft;
+    dots.forEach((dot, index) => dot.addEventListener('click', () => slides.scrollTo({ left: offset(index), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
+    slides.addEventListener('scroll', () => {
+      const end = slides.scrollLeft + slides.clientWidth >= slides.scrollWidth - 2;
+      let current = dots.length - 1;
+      if (!end) dots.forEach((_, index) => { if (Math.abs(offset(index) - slides.scrollLeft) < Math.abs(offset(current) - slides.scrollLeft)) current = index; });
+      dots.forEach((dot, index) => dot.toggleAttribute('aria-current', index === current));
+    }, { passive: true });
+  }
+</script>
