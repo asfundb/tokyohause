@@ -35,7 +35,7 @@ const term = Astro.url.searchParams.get('q') ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} | tokyohause` : 'tokyohause | Japanese stationery'}</title>
     <meta name="description" content={description} />
-    {isDemo && <meta name="robots" content="noindex" />}
+    {(isDemo || Astro.url.hostname.startsWith('preview.')) && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#fbfbf7" />
     <script is:inline>

@@ -7,7 +7,7 @@ export default defineConfig({
   adapter: node({ mode: 'standalone' }),
   security: {
     // Lets the no-JavaScript form post work behind the host's proxy.
-    allowedDomains: [{ hostname: 'tokyohause.com' }, { hostname: 'www.tokyohause.com' }],
+    allowedDomains: [{ hostname: 'tokyohause.com' }, { hostname: 'www.tokyohause.com' }, { hostname: 'preview.tokyohause.com' }],
   },
   devToolbar: { enabled: false },
   env: {

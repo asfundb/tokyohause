@@ -1,5 +1,8 @@
 ---
 import InfoPage from '../components/InfoPage.astro';
+
+// Rendered per request so the preview address can ask not to be indexed.
+export const prerender = false;
 ---
 
 <InfoPage title="Returns" ja="返品" description="How to return an order and get a refund.">

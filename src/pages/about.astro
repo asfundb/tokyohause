@@ -1,5 +1,8 @@
 ---
 import InfoPage from '../components/InfoPage.astro';
+
+// Rendered per request so the preview address can ask not to be indexed.
+export const prerender = false;
 ---
 
 <InfoPage title="About us" ja="私たちについて" description="Who we are and what we sell.">
