@@ -42,4 +42,4 @@ brand introductions in `src/lib/brands.ts`.
 
 ## Local product preview
 
-Before a store is connected, `src/data/catalogue.local.json` (with a photo for each variant at `public/catalogue/<handle>--<code>.jpg`) replaces the sample products. Both are ignored by Git because they come from the supplier's catalogues: don't commit or publish them without the supplier's permission. Without these files the demo shows the mock.shop samples.
+Before a store is connected, `src/data/catalogue.local.json` (with a photo for each variant at `public/catalogue/<handle>--<code>.jpg`) replaces the sample products. Both are ignored by Git because the data comes from the supplier's catalogues and the photos from the makers (their official stores; Midori's from the catalogue): don't commit or publish them without permission. Without these files the demo shows the mock.shop samples.
