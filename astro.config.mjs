@@ -13,6 +13,12 @@ export default defineConfig({
   env: {
     schema: {
       // Leave these unset to use the demo catalogue.
+      // Set COMING_SOON to true to hide the shop. See src/middleware.ts.
+      COMING_SOON: envField.string({ context: 'server', access: 'secret', optional: true }),
+      PREVIEW_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Both set: each new sign-up is emailed to NOTIFY_EMAIL through resend.com.
+      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NOTIFY_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
       SHOPIFY_STORE_DOMAIN: envField.string({ context: 'server', access: 'secret', optional: true }),
       SHOPIFY_PRIVATE_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
       // The hosted sign-in page from Shopify admin, under Settings > Customer accounts.

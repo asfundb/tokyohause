@@ -1,0 +1,34 @@
+---
+// A sheet of genkō yōshi (Japanese manuscript paper), written right to left.
+const ROWS = 12;
+const lines = ['　　　東京ハウス', '　紙とペンと、', '小さな喜び。', '　まもなく', '開店します。', '', '', ''];
+
+let order = 0;
+const columns = lines.map((line) => {
+  const chars = Array.from(line);
+  return Array.from({ length: ROWS }, (_, row) => {
+    const char = chars[row]?.trim() ?? '';
+    return { char, order: char ? order++ : 0 };
+  });
+});
+---
+
+<figure class="sheet" style={`--rows:${ROWS}; --written:${order}`}>
+  <div class="columns" lang="ja" aria-hidden="true">
+    {columns.map((cells, index) => (
+      <>
+        {index === 4 && <div class="fold"><i></i></div>}
+        <div class="column">
+          {cells.map((cell) => (
+            <span class="cell">{cell.char && <b style={`--i:${cell.order}`}>{cell.char}</b>}</span>
+          ))}
+        </div>
+      </>
+    ))}
+    <span class="seal"><span>東京</span></span>
+  </div>
+  <figcaption>
+    <span lang="ja" class="sr">東京ハウス。紙とペンと、小さな喜び。まもなく開店します。</span>
+    Tokyo House. Paper, pens and small joys. Opening soon.
+  </figcaption>
+</figure>
