@@ -24,7 +24,7 @@ export const POST: APIRoute = async ({ request }) => {
   const form = await request.formData().catch(() => null);
   if (!form) return reply(400, 'Enter your email address and try again.');
 
-  const success = 'You’re on the list. We’ll email you when we open.';
+  const success = 'You’re on the list. We’ll be in touch with news from the shop.';
   // Hidden field that only bots fill in.
   if (form.get('website')) return reply(200, success);
 

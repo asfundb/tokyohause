@@ -34,7 +34,7 @@ const lines = cart?.lines.nodes ?? [];
               {line.merchandise.image && <img src={imageAt(line.merchandise.image.url, 200)} alt="" width="200" height="200" />}
             </div>
             <div>
-              <h2><a href={`/shop/${line.merchandise.product.handle}`}>{line.merchandise.product.title}</a></h2>
+              <h3><a href={`/shop/${line.merchandise.product.handle}`}>{line.merchandise.product.title}</a></h3>
               {line.merchandise.title !== 'Default Title' && <p>{line.merchandise.title}</p>}
               <form action="/api/cart" method="post" class="quantity">
                 <input type="hidden" name="lineId" value={line.id} />

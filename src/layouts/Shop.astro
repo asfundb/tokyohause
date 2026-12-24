@@ -4,16 +4,24 @@ import '@fontsource/zen-kaku-gothic-new/400.css';
 import '@fontsource/zen-kaku-gothic-new/700.css';
 import '../styles/global.css';
 import '../styles/shop.css';
+import { categories } from '../lib/categories';
 import { CART_COOKIE, getCart, isDemo } from '../lib/shopify';
 
-interface Props { title: string; count?: number }
+interface Props { title?: string; description?: string; count?: number }
 
-const { title } = Astro.props;
+const { title, description = 'Japanese pens, notebooks, washi tape and desk tools.' } = Astro.props;
 let { count } = Astro.props;
 const cartId = Astro.cookies.get(CART_COOKIE)?.value;
 if (count === undefined && cartId) {
   count = (await getCart(cartId).catch(() => null))?.totalQuantity;
 }
+
+const links = [
+  { href: '/shop', title: 'New in', ja: '新着' },
+  ...categories.map(({ handle, title, ja }) => ({ href: `/collections/${handle}`, title, ja })),
+];
+const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefined);
+const term = Astro.url.searchParams.get('q') ?? '';
 ---
 
 <!doctype html>
@@ -21,20 +29,60 @@ if (count === undefined && cartId) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} | tokyohause</title>
+    <title>{title ? `${title} | tokyohause` : 'tokyohause | Japanese stationery'}</title>
+    <meta name="description" content={description} />
     {isDemo && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#fbfbf7" />
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     {isDemo && <p class="demo">Demo shop. These are sample products and nothing can be bought.</p>}
-    <div class="shop">
-      <header class="bar">
-        <a class="wordmark" href="/shop">tokyohause</a>
-        <a href="/cart">Basket ({count ?? 0})</a>
-      </header>
-      <main><slot /></main>
-      <footer>© {new Date().getFullYear()} tokyohause</footer>
-    </div>
+    <header class="masthead">
+      <div class="wrap bar">
+        <details class="menu">
+          <summary>Menu</summary>
+          <nav aria-label="Menu">
+            <form class="search" action="/search" method="get" role="search">
+              <input type="search" name="q" value={term} placeholder="Search the shop" aria-label="Search the shop" required />
+              <button type="submit">Search</button>
+            </form>
+            {links.map((link) => <a href={link.href} aria-current={current(link.href)}>{link.title}<span lang="ja">{link.ja}</span></a>)}
+          </nav>
+        </details>
+        <form class="search" action="/search" method="get" role="search">
+          <input type="search" name="q" value={term} placeholder="Search the shop" aria-label="Search the shop" required />
+          <button type="submit">Search</button>
+        </form>
+        <a class="wordmark" href="/">tokyohause<span lang="ja">東京ハウス</span></a>
+        <nav class="tools" aria-label="Your account">
+          <a href="/account" aria-current={current('/account')}>Account</a>
+          <a href="/cart" aria-current={current('/cart')}>Basket ({count ?? 0})</a>
+        </nav>
+      </div>
+      <nav class="wrap cats" aria-label="Categories">
+        {links.map((link) => <a href={link.href} aria-current={current(link.href)}>{link.title}</a>)}
+      </nav>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer class="foot">
+      <div class="wrap">
+        <div>
+          <p class="wordmark">tokyohause<span lang="ja">東京ハウス</span></p>
+          <p>Japanese stationery for the everyday desk.</p>
+        </div>
+        <nav aria-label="Shop">
+          <h2>Shop</h2>
+          {links.map((link) => <a href={link.href}>{link.title}</a>)}
+        </nav>
+        <nav aria-label="Your shopping">
+          <h2>Your shopping</h2>
+          <a href="/search">Search</a>
+          <a href="/account">Account</a>
+          <a href="/cart">Basket</a>
+        </nav>
+      </div>
+      <p class="wrap legal">© {new Date().getFullYear()} tokyohause</p>
+    </footer>
   </body>
 </html>

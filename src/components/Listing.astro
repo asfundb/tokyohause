@@ -1,0 +1,32 @@
+---
+// A product list with a sort control, shared by the shop and category pages.
+import ProductGrid from './ProductGrid.astro';
+import type { ProductSummary } from '../lib/shopify';
+
+interface Props { products: ProductSummary[]; failed: boolean }
+const { products, failed } = Astro.props;
+
+const sort = Astro.url.searchParams.get('sort') ?? 'new';
+const price = (product: ProductSummary) => Number(product.priceRange.minVariantPrice.amount);
+const sorted = [...products];
+if (sort === 'low') sorted.sort((a, b) => price(a) - price(b));
+if (sort === 'high') sorted.sort((a, b) => price(b) - price(a));
+---
+
+{failed && <p class="notice">We couldn’t load the products. Refresh the page to try again.</p>}
+{!failed && products.length === 0 && <p class="notice">There’s nothing on this shelf yet. <a href="/shop">See everything</a>.</p>}
+{products.length > 0 && (
+  <form class="sort" method="get">
+    <p>{products.length} {products.length === 1 ? 'item' : 'items'}</p>
+    <label>
+      Sort by
+      <select name="sort">
+        <option value="new" selected={sort === 'new'}>Newest</option>
+        <option value="low" selected={sort === 'low'}>Price, low to high</option>
+        <option value="high" selected={sort === 'high'}>Price, high to low</option>
+      </select>
+    </label>
+    <button type="submit">Sort</button>
+  </form>
+)}
+<ProductGrid products={sorted} />

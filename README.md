@@ -19,12 +19,15 @@ Needs Node hosting (not static-only), because the sign-up form posts to
 
 ## Shop (the `shop` branch)
 
-Headless Shopify: `/shop`, `/shop/<product>` and `/cart`. With nothing set it
+Headless Shopify: home, `/shop`, `/collections/<category>`, `/search`, `/account`
+and `/cart`. The home page replaces the coming soon page. With nothing set it
 shows a demo catalogue from mock.shop. To use a real store, set these where the
 site runs (or in `.env` locally):
 
 - `SHOPIFY_STORE_DOMAIN`, e.g. `your-store.myshopify.com`
 - `SHOPIFY_PRIVATE_TOKEN`, the Storefront API private token from the Headless channel
-- `SHOPIFY_COLLECTION`, optional collection handle to show (default: all products)
+- `SHOPIFY_ACCOUNT_URL`, the customer sign-in address from Shopify
+
+Also create a collection for each category in `src/lib/categories.ts`.
 
 Don't merge into `main` before those are set: `main` deploys to tokyohause.com.

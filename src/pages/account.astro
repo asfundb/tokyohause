@@ -1,0 +1,21 @@
+---
+import Shop from '../layouts/Shop.astro';
+import { SHOPIFY_ACCOUNT_URL } from 'astro:env/server';
+
+export const prerender = false;
+---
+
+<Shop title="Account">
+  <div class="account">
+    <div class="title"><h1>Your account</h1><span lang="ja">会員</span></div>
+    {SHOPIFY_ACCOUNT_URL ? (
+      <>
+        <p>Sign in to see your orders and saved addresses. We’ll email you a code, so there’s no password to remember.</p>
+        <a class="button" href={SHOPIFY_ACCOUNT_URL}>Sign in or create an account</a>
+      </>
+    ) : (
+      <p>Accounts aren’t open yet. Once the shop is connected, you’ll be able to sign in here to see your orders and addresses.</p>
+    )}
+    <p><a href="/cart">View your basket</a></p>
+  </div>
+</Shop>

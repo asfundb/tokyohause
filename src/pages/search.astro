@@ -1,0 +1,38 @@
+---
+import Shop from '../layouts/Shop.astro';
+import ProductGrid from '../components/ProductGrid.astro';
+import { categories } from '../lib/categories';
+import { searchProducts, type ProductSummary } from '../lib/shopify';
+
+export const prerender = false;
+
+const term = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
+let results: ProductSummary[] = [];
+let failed = false;
+if (term) {
+  try {
+    results = await searchProducts(term);
+  } catch (error) {
+    console.error('Search failed', error);
+    failed = true;
+  }
+}
+---
+
+<Shop title="Search">
+  <div class="title"><h1>{term ? `Results for “${term}”` : 'Search'}</h1></div>
+  <form class="search large" action="/search" method="get" role="search">
+    <input type="search" name="q" value={term} placeholder="Try pen, notebook or tape" aria-label="Search the shop" required />
+    <button type="submit">Search</button>
+  </form>
+  {failed && <p class="notice" role="alert">Search isn’t working just now. Please try again.</p>}
+  {term && !failed && (
+    <p class="notice">{results.length === 0 ? 'Nothing matched. Try a shorter word, or browse a category.' : `${results.length} ${results.length === 1 ? 'item' : 'items'}`}</p>
+  )}
+  <ProductGrid products={results} />
+  {results.length === 0 && (
+    <ul class="chips">
+      {categories.map((category) => <li><a href={`/collections/${category.handle}`}>{category.title}</a></li>)}
+    </ul>
+  )}
+</Shop>

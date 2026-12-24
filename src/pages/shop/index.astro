@@ -1,6 +1,7 @@
 ---
 import Shop from '../../layouts/Shop.astro';
-import { formatMoney, getProducts, imageAt, type ProductSummary } from '../../lib/shopify';
+import Listing from '../../components/Listing.astro';
+import { getProducts, type ProductSummary } from '../../lib/shopify';
 
 export const prerender = false;
 
@@ -15,26 +16,7 @@ try {
 }
 ---
 
-<Shop title="Shop">
-  <h1>Shop</h1>
-  {failed && <p class="notice">We couldn’t load the products. Refresh the page to try again.</p>}
-  {!failed && products.length === 0 && <p class="notice">There’s nothing on the shelves yet.</p>}
-  <ul class="grid">
-    {products.map((product) => (
-      <li>
-        <a href={`/shop/${product.handle}`}>
-          <div class="frame">
-            {product.featuredImage && (
-              <img src={imageAt(product.featuredImage.url, 600)} alt="" width="600" height="600" loading="lazy" />
-            )}
-          </div>
-          <h2>{product.title}</h2>
-          <p>
-            {product.priceRange.minVariantPrice.amount !== product.priceRange.maxVariantPrice.amount && 'From '}
-            {formatMoney(product.priceRange.minVariantPrice)}
-          </p>
-        </a>
-      </li>
-    ))}
-  </ul>
+<Shop title="New in">
+  <div class="title"><h1>New in</h1><span lang="ja">新着</span></div>
+  <Listing products={products} failed={failed} />
 </Shop>

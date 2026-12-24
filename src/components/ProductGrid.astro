@@ -1,0 +1,26 @@
+---
+import { formatMoney, imageAt, type ProductSummary } from '../lib/shopify';
+
+interface Props { products: ProductSummary[] }
+const { products } = Astro.props;
+---
+
+<ul class="grid">
+  {products.map((product) => (
+    <li>
+      <a href={`/shop/${product.handle}`}>
+        <div class="frame">
+          {product.featuredImage && (
+            <img src={imageAt(product.featuredImage.url, 600)} alt="" width="600" height="600" loading="lazy" />
+          )}
+        </div>
+        <h3>{product.title}</h3>
+        <p class="type">{product.productType}</p>
+        <p>
+          {product.priceRange.minVariantPrice.amount !== product.priceRange.maxVariantPrice.amount && 'From '}
+          {formatMoney(product.priceRange.minVariantPrice)}
+        </p>
+      </a>
+    </li>
+  ))}
+</ul>

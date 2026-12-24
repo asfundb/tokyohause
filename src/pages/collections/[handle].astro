@@ -1,0 +1,26 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import Listing from '../../components/Listing.astro';
+import { categories } from '../../lib/categories';
+import { getCategoryProducts, type ProductSummary } from '../../lib/shopify';
+
+export const prerender = false;
+
+const category = categories.find((item) => item.handle === Astro.params.handle);
+if (!category) return new Response('Category not found', { status: 404 });
+
+let products: ProductSummary[] = [];
+let failed = false;
+try {
+  products = await getCategoryProducts(category.handle);
+} catch (error) {
+  console.error('Could not load category', error);
+  failed = true;
+  Astro.response.status = 502;
+}
+---
+
+<Shop title={category.title}>
+  <div class="title"><h1>{category.title}</h1><span lang="ja">{category.ja}</span></div>
+  <Listing products={products} failed={failed} />
+</Shop>

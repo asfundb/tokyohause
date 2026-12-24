@@ -1,17 +1,27 @@
 ---
 import Shop from '../../layouts/Shop.astro';
-import { formatMoney, getProduct, imageAt } from '../../lib/shopify';
+import ProductGrid from '../../components/ProductGrid.astro';
+import { categories } from '../../lib/categories';
+import { formatMoney, getCategoryProducts, getProduct, imageAt } from '../../lib/shopify';
 
 export const prerender = false;
 
 const product = await getProduct(Astro.params.handle!);
 if (!product) return new Response('Product not found', { status: 404 });
 
+const category = categories.find((item) => item.demoTypes.includes(product.productType));
+const related = category
+  ? (await getCategoryProducts(category.handle).catch(() => [])).filter((item) => item.handle !== product.handle).slice(0, 4)
+  : [];
 const variants = product.variants.nodes;
 const available = variants.filter((variant) => variant.availableForSale);
 ---
 
 <Shop title={product.title}>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    {category && <a href={`/collections/${category.handle}`}>{category.title}</a>}
+  </nav>
   <article class="product">
     <div class="frame">
       {product.featuredImage && (
@@ -46,4 +56,10 @@ const available = variants.filter((variant) => variant.availableForSale);
       <p class="description">{product.description}</p>
     </div>
   </article>
+  {related.length > 0 && (
+    <section class="related" aria-labelledby="related">
+      <h2 id="related">More {category!.title.toLowerCase()}</h2>
+      <ProductGrid products={related} />
+    </section>
+  )}
 </Shop>

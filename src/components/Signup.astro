@@ -1,0 +1,43 @@
+---
+---
+
+<form id="signup" action="/api/subscribe" method="post">
+  <label for="email">Email address</label>
+  <div class="field">
+    <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" />
+    <button type="submit">Send me news</button>
+  </div>
+  <div class="trap" aria-hidden="true">
+    <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <p class="status" role="status"></p>
+  <p class="small">We’ll only use your email for news about the shop. You can unsubscribe at any time.</p>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#signup')!;
+  const status = form.querySelector<HTMLElement>('.status')!;
+  const button = form.querySelector('button')!;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    status.textContent = '';
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { accept: 'application/json' },
+        body: new URLSearchParams(new FormData(form) as unknown as Record<string, string>),
+      });
+      const { message } = await response.json();
+      status.textContent = message;
+      status.dataset.state = response.ok ? 'ok' : 'error';
+      if (response.ok) form.reset();
+    } catch {
+      status.textContent = 'We couldn’t reach the server. Check your connection and try again.';
+      status.dataset.state = 'error';
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

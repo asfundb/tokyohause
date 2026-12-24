@@ -1,16 +1,22 @@
-import { SHOPIFY_COLLECTION, SHOPIFY_PRIVATE_TOKEN, SHOPIFY_STORE_DOMAIN } from 'astro:env/server';
+import { categories } from './categories';
+import { SHOPIFY_PRIVATE_TOKEN, SHOPIFY_STORE_DOMAIN } from 'astro:env/server';
 
 const API_VERSION = '2026-10';
-const DEMO_DOMAIN = 'japanese-snacks-stationery-sculpted.mock.shop';
+const DEMO_DOMAIN = 'snacks-and-stationery-murmure.mock.shop';
 
 export const isDemo = !SHOPIFY_STORE_DOMAIN;
-const collection = SHOPIFY_COLLECTION ?? (isDemo ? 'stationery-and-home-goods' : 'all');
+// The demo catalogue also sells snacks, so only its stationery is shown.
+const demoTypes = new Set(categories.flatMap((category) => category.demoTypes));
+const shown = <T extends ProductSummary>(products: T[]) =>
+  isDemo ? products.filter((product) => demoTypes.has(product.productType)) : products;
 
 export type Money = { amount: string; currencyCode: string };
 export type Image = { url: string; altText: string | null; width: number; height: number };
 export type ProductSummary = {
   handle: string;
   title: string;
+  productType: string;
+  createdAt: string;
   featuredImage: Image | null;
   priceRange: { minVariantPrice: Money; maxVariantPrice: Money };
 };
@@ -49,21 +55,33 @@ async function storefront<T>(query: string, variables: Record<string, unknown> =
 
 const MONEY = 'amount currencyCode';
 const IMAGE = 'url altText width height';
-const SUMMARY = `handle title featuredImage { ${IMAGE} } priceRange { minVariantPrice { ${MONEY} } maxVariantPrice { ${MONEY} } }`;
+const SUMMARY = `handle title productType createdAt featuredImage { ${IMAGE} } priceRange { minVariantPrice { ${MONEY} } maxVariantPrice { ${MONEY} } }`;
 const CART = `id checkoutUrl totalQuantity cost { subtotalAmount { ${MONEY} } }
   lines(first: 100) { nodes { id quantity cost { totalAmount { ${MONEY} } }
     merchandise { ... on ProductVariant { title image { ${IMAGE} } product { handle title } } } } }`;
 
+/** Every product, newest first. */
 export async function getProducts(): Promise<ProductSummary[]> {
-  if (collection === 'all') {
-    const data = await storefront<{ products: { nodes: ProductSummary[] } }>(`{ products(first: 100) { nodes { ${SUMMARY} } } }`);
-    return data.products.nodes;
-  }
+  const data = await storefront<{ products: { nodes: ProductSummary[] } }>(`{ products(first: 100) { nodes { ${SUMMARY} } } }`);
+  return shown(data.products.nodes).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function getCategoryProducts(handle: string): Promise<ProductSummary[]> {
+  const category = categories.find((item) => item.handle === handle);
+  if (isDemo) return (await getProducts()).filter((product) => category?.demoTypes.includes(product.productType));
   const data = await storefront<{ collection: { products: { nodes: ProductSummary[] } } | null }>(
     `query($handle: String!) { collection(handle: $handle) { products(first: 100) { nodes { ${SUMMARY} } } } }`,
-    { handle: collection },
+    { handle },
   );
   return data.collection?.products.nodes ?? [];
+}
+
+export async function searchProducts(term: string): Promise<ProductSummary[]> {
+  const data = await storefront<{ search: { nodes: ProductSummary[] } }>(
+    `query($term: String!) { search(query: $term, types: PRODUCT, first: 50) { nodes { ... on Product { ${SUMMARY} } } } }`,
+    { term },
+  );
+  return shown(data.search.nodes);
 }
 
 export async function getProduct(handle: string): Promise<Product | null> {
