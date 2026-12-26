@@ -1,11 +1,7 @@
 // Makes the yearly and monthly calendar PDFs in A4 and A5, using Google Chrome.
 // Usage: node scripts/printables/calendars.mjs
 // For a new year: change YEAR and HOLIDAYS (from https://www.gov.uk/bank-holidays).
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { font, footer, makePdfs, range } from './pdf.mjs';
 
 const YEAR = 2027;
 // A third value names the places that have the day off, when it isn't the whole UK.
@@ -25,13 +21,7 @@ const HOLIDAYS = {
   '12-28': ['Boxing Day holiday'],
 };
 
-const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const root = fileURLToPath(new URL('../../', import.meta.url));
-const font = (path) => pathToFileURL(join(root, 'node_modules/@fontsource', path)).href;
-const logo = readFileSync(join(root, 'scripts/printables/logo.svg'), 'utf8');
-
 const KANJI = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
-const range = (count) => Array.from({ length: count }, (_, i) => i);
 const month = (index, year = YEAR) => {
   const first = new Date(Date.UTC(year, index, 1));
   return {
@@ -49,8 +39,6 @@ const small = (m, marked) => `<div class="mini">${['M', 'T', 'W', 'T', 'F', 'S',
   return `<b class="${weekend ? 'weekend' : ''} ${holiday ? (holiday[1] ? 'some' : 'all') : ''}"${d ? '' : ` style="grid-column:${m.offset + 1}"`}><span>${d + 1}</span></b>`;
 }).join('')}</div>`;
 
-const footer = `<footer>${logo}<span>tokyohause.com</span></footer>`;
-
 const yearPage = () => `<section class="page year">
   <header><h1>${YEAR}</h1></header>
   <div class="months">${range(12).map((i) => `<div><h2>${month(i).name}<em lang="ja">${KANJI[i]}月</em></h2>${small(month(i), true)}</div>`).join('')}</div>
@@ -62,7 +50,7 @@ const yearPage = () => `<section class="page year">
     }).join('')}</ul>
     <p><b class="all"><span>1</span></b> Across the UK <b class="some"><span>1</span></b> Some nations only</p>
   </div>
-  ${footer}
+  ${footer()}
 </section>`;
 
 const monthPage = (index) => {
@@ -81,7 +69,7 @@ const monthPage = (index) => {
     return `<div class="${cell % 7 > 4 ? 'weekend' : ''}"><b>${day}</b>${holiday ? `<p>${holiday[0]}${holiday[1] ? `<br><small>${holiday[1]}</small>` : ''}</p>` : ''}</div>`;
   }).join('')}</div>
   <div class="notes">Notes</div>
-  ${footer}
+  ${footer()}
 </section>`;
 };
 
@@ -143,17 +131,7 @@ footer svg { height: calc(3.1 * var(--t)); }
 .notes { height: calc(27 * var(--u)); padding-top: calc(3.5 * var(--u)); font-size: calc(3 * var(--t)); font-weight: 700; }
 </style>${pages.join('')}</html>`;
 
-const work = mkdtempSync(join(tmpdir(), 'calendars-'));
-for (const size of ['a4', 'a5']) {
-  for (const [slug, title, pages] of [
-    [`${YEAR}-year-calendar`, `${YEAR} year calendar`, [yearPage()]],
-    [`${YEAR}-monthly-calendar`, `${YEAR} monthly calendar`, range(12).map(monthPage)],
-  ]) {
-    const page = join(work, `${slug}-${size}.html`);
-    const out = join(root, 'src/printables', `${slug}-${size}.pdf`);
-    writeFileSync(page, html(size, `${title} | tokyohause`, pages));
-    execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--allow-file-access-from-files', `--user-data-dir=${join(work, 'chrome')}`, '--no-pdf-header-footer', `--print-to-pdf=${out}`, pathToFileURL(page).href], { stdio: 'ignore', timeout: 60000 });
-    console.log(out);
-  }
-}
-rmSync(work, { recursive: true, force: true });
+makePdfs([
+  [`${YEAR}-year-calendar`, (size) => html(size, `${YEAR} year calendar | tokyohause`, [yearPage()])],
+  [`${YEAR}-monthly-calendar`, (size) => html(size, `${YEAR} monthly calendar | tokyohause`, range(12).map(monthPage))],
+]);

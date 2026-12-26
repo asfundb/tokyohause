@@ -14,10 +14,10 @@ Researched 26 December 2026. Work from top to bottom and tick items off once the
 |---|---|---|---|---|---|
 | [x] | 1 | 2027 calendar, year on one page | Strong | Time-sensitive: publish first | MD Diary Stickers, Brass Clip |
 | [x] | 2 | 2027 monthly calendar, 12 pages, Monday start | Strong | Time-sensitive: publish with #1 | Log Stickers, Penco pens |
-| [ ] | 3 | Lined paper: narrow, medium, wide | Strong | Three of PrintablePaper's top 15 | MD Paper Pad, MD Fountain Pen |
-| [ ] | 4 | Dot grid paper, 5mm | Strong | In PrintablePaper's top 15 | MD Notebook (dot grid) |
-| [ ] | 5 | Grid paper, 5mm | Strong | In PrintablePaper's top 15 | Soft PP Notebook, Coil Notebook |
-| [ ] | 6 | To-do list and blank checklist | Strong | Top two on PrintableToDoList | MD Memo Block, Stretchy Memo |
+| [x] | 3 | Lined paper: narrow, medium, wide | Strong | Three of PrintablePaper's top 15 | MD Paper Pad, MD Fountain Pen |
+| [x] | 4 | Dot grid paper, 5mm | Strong | In PrintablePaper's top 15 | MD Notebook (dot grid) |
+| [x] | 5 | Grid paper, 5mm | Strong | In PrintablePaper's top 15 | Soft PP Notebook, Coil Notebook |
+| [x] | 6 | To-do list and blank checklist | Strong | Top two on PrintableToDoList | MD Memo Block, Stretchy Memo |
 
 ## Batch 2: planning pages
 

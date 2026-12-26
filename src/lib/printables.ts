@@ -19,10 +19,10 @@ const paper = { href: '/collections/paper', title: 'Paper and letters' };
 export const printables: Printable[] = [
   { slug: '2027-year-calendar', title: '2027 year calendar', summary: 'The whole year on one page.', details: 'All twelve months on a single sheet, with weeks starting on Monday and UK bank holidays marked. Pin it up or tuck it into the back of a notebook.', preview: 'year', shelf: notebooks },
   { slug: '2027-monthly-calendar', title: '2027 monthly calendar', summary: 'Twelve pages, one for each month.', details: 'A page for every month, with weeks starting on Monday, UK bank holidays and room to write in each day.', preview: 'month', shelf: notebooks },
-  { slug: 'lined-paper', title: 'Lined paper', summary: 'Narrow, medium and wide lines.', details: 'Three pages in one file: narrow, medium and wide. Print the one that suits your handwriting.', preview: 'lined', shelf: pens },
+  { slug: 'lined-paper', title: 'Lined paper', summary: 'Narrow, medium and wide lines.', details: 'Three pages in one file: narrow (6mm), medium (7mm) and wide (8mm). Print the one that suits your handwriting.', preview: 'lined', shelf: pens },
   { slug: 'dot-grid-paper', title: 'Dot grid paper', summary: 'Light dots, 5mm apart.', details: 'Dots 5mm apart, light enough to disappear behind your writing. Good for journals, layouts and lettering.', preview: 'dots', shelf: pens },
   { slug: 'grid-paper', title: 'Grid paper', summary: 'A fine 5mm grid.', details: 'A 5mm grid in a fine line, for sketches, sums and neat notes.', preview: 'grid', shelf: pens },
-  { slug: 'to-do-list', title: 'To-do list', summary: 'A plain checklist for the day.', details: 'Boxes to tick, lines to write on and nothing else.', preview: 'list', shelf: paper },
+  { slug: 'to-do-list', title: 'To-do list', summary: 'A plain checklist for the day.', details: 'A space for the date, boxes to tick and lines to write on. Nothing else.', preview: 'list', shelf: paper },
 ];
 
 export const sizes = ['a4', 'a5'] as const;
