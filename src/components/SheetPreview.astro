@@ -1,0 +1,69 @@
+---
+// A small drawing of each free PDF, on A4 proportions (210 by 297).
+import type { PreviewKind } from '../lib/printables';
+
+interface Props { kind: PreviewKind }
+const { kind } = Astro.props;
+
+const range = (count: number) => Array.from({ length: count }, (_, i) => i);
+const month = (index: number) => {
+  const first = new Date(Date.UTC(2027, index, 1));
+  return {
+    name: first.toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' }),
+    offset: (first.getUTCDay() + 6) % 7,
+    days: new Date(Date.UTC(2027, index + 1, 0)).getUTCDate(),
+  };
+};
+const january = month(0);
+---
+
+<svg class="paper" viewBox="0 0 210 297" aria-hidden="true">
+  {kind === 'year' && (
+    <>
+      <text x="18" y="32" class="big">2027</text>
+      {range(12).map((index) => {
+        const { name, offset, days } = month(index);
+        const x = 18 + (index % 3) * 61;
+        const y = 52 + Math.floor(index / 3) * 58;
+        return (
+          <g>
+            <text x={x} y={y} class="name">{name}</text>
+            {range(days).map((day) => (
+              <text x={x + 3 + ((day + offset) % 7) * 7.4} y={y + 9 + Math.floor((day + offset) / 7) * 6.6} class="day">{day + 1}</text>
+            ))}
+          </g>
+        );
+      })}
+    </>
+  )}
+  {kind === 'month' && (
+    <>
+      <text x="17" y="34" class="big">{january.name}</text>
+      {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, i) => <text x={19 + i * 25.2} y="53" class="date">{day}</text>)}
+      {range(6).map((i) => <path d={`M17 ${58 + i * 43}H193`} />)}
+      {range(8).map((i) => <path d={`M${17 + i * 25.14} 58V273`} />)}
+      {range(january.days).map((day) => (
+        <text x={19 + ((day + january.offset) % 7) * 25.14} y={67 + Math.floor((day + january.offset) / 7) * 43} class="date">{day + 1}</text>
+      ))}
+    </>
+  )}
+  {kind === 'lined' && range(31).map((i) => <path d={`M16 ${36 + i * 7.8}H194`} />)}
+  {kind === 'dots' && range(26).flatMap((row) => range(18).map((col) => <circle cx={20 + col * 10} cy={24 + row * 10} r="0.8" />))}
+  {kind === 'grid' && (
+    <>
+      {range(27).map((i) => <path d={`M15 ${18 + i * 10}H195`} />)}
+      {range(19).map((i) => <path d={`M${15 + i * 10} 18V278`} />)}
+    </>
+  )}
+  {kind === 'list' && (
+    <>
+      <text x="18" y="36" class="big">To do</text>
+      {range(15).map((i) => (
+        <g>
+          <rect x="18" y={54 + i * 15} width="7" height="7" />
+          <path d={`M32 ${61 + i * 15}H192`} />
+        </g>
+      ))}
+    </>
+  )}
+</svg>

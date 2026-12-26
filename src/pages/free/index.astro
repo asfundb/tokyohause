@@ -1,0 +1,31 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import SheetPreview from '../../components/SheetPreview.astro';
+import { printables, sizesReady } from '../../lib/printables';
+
+// Rendered per request so the preview address can ask not to be indexed.
+export const prerender = false;
+---
+
+<Shop title="Free PDFs" description="Free calendars, writing paper and lists to print at home, in A4 and A5.">
+  <div class="title"><h1>Free PDFs</h1><span lang="ja">無料</span></div>
+  <p class="free-intro">Calendars, writing paper and lists to print at home. Tell us your email once and download as many as you like.</p>
+  <ul class="grid free-grid">
+    {printables.map(({ slug, title, summary, preview }) => {
+      const ready = sizesReady(slug);
+      return (
+        <li>
+          <a href={`/free/${slug}`}>
+            <div class="desk-tile"><SheetPreview kind={preview} /></div>
+            <h2>{title}</h2>
+            <p class="type">{summary}</p>
+            <div class="foot-row">
+              <p class="type">{ready.length ? ready.join(' and ').toUpperCase().replace(' AND ', ' and ') : 'Coming soon'}</p>
+              <span class="go">{ready.length ? 'Download' : 'Tell me when it’s ready'}</span>
+            </div>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</Shop>

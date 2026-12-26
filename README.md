@@ -40,6 +40,14 @@ Before launch: fill every highlighted `<mark>` on `/about`, `/delivery`,
 `/returns` and `/contact`, add logos to `src/assets/brands/`, and check the
 brand introductions in `src/lib/brands.ts`.
 
+## Free PDFs
+
+`/free` lists the PDFs in `src/lib/printables.ts`; the files go in `src/printables/`.
+Downloading needs an email, which is saved to `signups.csv` (marked `free-pdf`)
+and added to Resend contacts. A cookie then lets that browser download the rest.
+`downloads.csv`, beside the sign-up list, has a line for each download.
+The plan for which PDFs to make is in `docs/free-pdfs.md`.
+
 ## Local product preview
 
 Before a store is connected, `src/data/catalogue.local.json` (with a photo for each variant at `public/catalogue/<handle>--<code>.jpg`) replaces the sample products. Both are ignored by Git because the data comes from the supplier's catalogues and the photos from the makers (their official stores; Midori's from the catalogue): don't commit or publish them without permission. Without these files the demo shows the mock.shop samples.

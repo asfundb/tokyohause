@@ -23,6 +23,7 @@ if (count === undefined && cartId) {
 const links = [
   { href: '/shop', title: 'New in', ja: '新着' },
   ...categories.map(({ handle, title, ja }) => ({ href: `/collections/${handle}`, title, ja })),
+  { href: '/free', title: 'Free PDFs', ja: '無料' },
 ];
 const brandLinks = navBrands.map((name) => ({ href: `/brands/${brandSlug(name)}`, title: name }));
 const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefined);

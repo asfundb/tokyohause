@@ -1,0 +1,77 @@
+---
+import Shop from '../../../layouts/Shop.astro';
+import SheetPreview from '../../../components/SheetPreview.astro';
+import { printables, READER_COOKIE, sizesReady } from '../../../lib/printables';
+
+export const prerender = false;
+
+const printable = printables.find(({ slug }) => slug === Astro.params.slug);
+if (!printable) return Astro.redirect('/free');
+const { slug, title, summary, details, preview, shelf } = printable;
+
+const ready = sizesReady(slug);
+const known = Astro.cookies.has(READER_COOKIE);
+const done = Astro.url.searchParams.get('done');
+const error = Astro.url.searchParams.get('error');
+const starting = known ? ready.find((size) => size === done) : undefined;
+
+// The page differs once someone has signed up, so the host mustn't cache it.
+Astro.response.headers.set('cache-control', 'private, no-store');
+---
+
+<Shop title={`${title}, free PDF`} description={`${summary} ${details}`}>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/free">Free PDFs</a><span>{title}</span></nav>
+  <div class="product free-item">
+    <div class="desk-tile"><SheetPreview kind={preview} /></div>
+    <div>
+      <h1>{title}</h1>
+      <p class="description">{details}</p>
+
+      <section id="get" aria-label="Download">
+        {ready.length > 0 && known ? (
+          <>
+            {starting && <p class="status" data-state="ok" role="status">Thanks. Your download is starting. If it doesn’t, use the button below.</p>}
+            <div class="downloads">
+              {ready.map((size) => <a class="button" href={`/free/${slug}/${size}.pdf`} download data-start={size === starting ? '' : undefined}>Download {size.toUpperCase()}</a>)}
+            </div>
+          </>
+        ) : ready.length === 0 && done === 'later' ? (
+          <p class="status" data-state="ok" role="status">Thanks. We’ll email you when this one is ready.</p>
+        ) : (
+          <form class="free-form" action="/api/free" method="post">
+            <input type="hidden" name="slug" value={slug} />
+            {ready.length > 1 && (
+              <fieldset class="sizes">
+                <legend>Paper size</legend>
+                {ready.map((size, i) => <label><input type="radio" name="size" value={size} checked={i === 0} />{size.toUpperCase()}</label>)}
+              </fieldset>
+            )}
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="email-note" />
+            <div class="trap" aria-hidden="true">
+              <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+            </div>
+            <button type="submit">{ready.length ? 'Sign up and download' : 'Tell me when it’s ready'}</button>
+            {error && (
+              <p class="status" data-state="error" role="alert">
+                {error === 'email' ? 'That email address doesn’t look right. Check it and try again.' : 'We couldn’t save your email just now. Please try again in a few minutes.'}
+              </p>
+            )}
+            <p class="small" id="email-note">This signs you up to tokyohause emails: new free PDFs and news from the shop. You can unsubscribe at any time.</p>
+          </form>
+        )}
+      </section>
+
+      <h2>Printing it</h2>
+      <p class="description">Choose “Actual size” or 100% in your print settings, so the spacing comes out right. Free for your own use at home, school or work.</p>
+      <p class="description">Goes well with our <a href={shelf.href}>{shelf.title.toLowerCase()}</a>.</p>
+    </div>
+  </div>
+</Shop>
+
+<script>
+  // Starts the download after signing up, once: a refresh shouldn't repeat it.
+  const link = document.querySelector<HTMLAnchorElement>('[data-start]');
+  if (new URLSearchParams(location.search).has('done')) history.replaceState(null, '', location.pathname);
+  link?.click();
+</script>
