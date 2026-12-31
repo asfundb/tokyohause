@@ -1,5 +1,5 @@
-// Makes the three undated daily tracker PDFs in A4 and A5: street scene, station sign and simple.
-// Usage: node scripts/printables/daily.mjs
+// Makes the undated planner PDFs in A4 and A5: three daily trackers (street scene, station sign, simple) and the weekly planner.
+// Usage: node scripts/printables/planners.mjs
 import { font, footer, makePdfs, range } from './pdf.mjs';
 
 const INK = '#1f3a50';
@@ -121,32 +121,45 @@ const street = (p) => {
 `;
 };
 
-// Second look: a railway station sign, with the day as a line of stops.
 const GREEN = '#2f7a5c';
-const railway = (p) => {
-  const { w, edge, small, label, row } = p;
+// A railway station sign: today or this week in the middle, the ones before and after at each end.
+const stationSign = (p, { left, kana, name, english, before, after, note = '', nudge = 0 }) => {
+  const { w, edge, small, label } = p;
   const a4 = w === 210;
   const k = a4 ? 1 : 0.705;
   const right = w - edge;
-  const { line, head, checks, week } = kit(p);
   const top = a4 ? 16 : 13;
   const middle = w / 2;
   const track = top + 42 * k;
   const boxW = a4 ? 34 : 27;
   const boxH = a4 ? 19 : 14.5;
-  const name = (x, anchor, ja, en) => `<text x="${x}" y="${track + 15.5 * k}" font-size="${label * 1.15}" class="bold" text-anchor="${anchor}">${ja}</text><text x="${x}" y="${track + 15.5 * k + small * 1.7}" font-size="${small}" class="caps" text-anchor="${anchor}">${en}</text>`;
-  const sign = `
-    ${week(edge + (a4 ? 7.4 : 5.7) * 7.48, top + 6 * k, a4 ? 7.4 : 5.7)}
-    <text x="${middle}" y="${top + 4.5 * k}" font-size="${5 * k}" class="bold" text-anchor="middle">きょう</text>
-    <text x="${middle + 3.5 * k}" y="${top + 28 * k}" font-size="${25 * k}" class="sign" text-anchor="middle">今日</text>
-    <text x="${middle}" y="${top + 37 * k}" font-size="${6 * k}" class="bold" text-anchor="middle">Today</text>
+  const next = (x, anchor, [ja, en]) => `<text x="${x}" y="${track + 15.5 * k}" font-size="${label * 1.15}" class="bold" text-anchor="${anchor}">${ja}</text><text x="${x}" y="${track + 15.5 * k + small * 1.7}" font-size="${small}" class="caps" text-anchor="${anchor}">${en}</text>`;
+  const drawing = `
+    ${left(top, k)}
+    <text x="${middle}" y="${top + 4.5 * k}" font-size="${5 * k}" class="bold" text-anchor="middle">${kana}</text>
+    <text x="${middle + nudge * k}" y="${top + 28 * k}" font-size="${25 * k}" class="sign" text-anchor="middle">${name}</text>
+    <text x="${middle}" y="${top + 37 * k}" font-size="${6 * k}" class="bold" text-anchor="middle">${english}</text>
     <rect x="${right - boxW + 0.5}" y="${top + 0.5}" width="${boxW - 1}" height="${boxH - 1}" rx="${2.6 * k}" style="stroke:${GREEN};stroke-width:1"/>
     <path class="strong" d="M${right - boxW * 0.42} ${top + boxH * 0.25}L${right - boxW * 0.58} ${top + boxH * 0.75}"/>
     <text x="${right - boxW * 0.76}" y="${top + boxH + small * 1.5}" font-size="${small * 0.9}" class="soft" text-anchor="middle">DAY</text>
     <text x="${right - boxW * 0.24}" y="${top + boxH + small * 1.5}" font-size="${small * 0.9}" class="soft" text-anchor="middle">MONTH</text>
+    ${note && `<text x="${right - boxW / 2}" y="${top + boxH + small * 3.3}" font-size="${small}" class="caps" text-anchor="middle">${note}</text>`}
     <path d="M${edge} ${track}H${right - 5 * k}L${right} ${track + 3.5 * k}L${right - 5 * k} ${track + 7 * k}H${edge}Z" style="fill:${GREEN};stroke:none"/>
     <rect x="${middle - 3.5 * k}" y="${track - 0.2}" width="${7 * k}" height="${7 * k + 0.4}" style="fill:#fff;stroke:none"/>
-    ${name(edge, 'start', '昨日', 'Yesterday')}${name(right, 'end', '明日', 'Tomorrow')}`;
+    ${next(edge, 'start', before)}${next(right, 'end', after)}`;
+  return { track, drawing };
+};
+
+// Second look: a station sign, with the day as a line of stops.
+const railway = (p) => {
+  const { w, edge, small, label, row } = p;
+  const a4 = w === 210;
+  const right = w - edge;
+  const { line, head, checks, week } = kit(p);
+  const { track, drawing: sign } = stationSign(p, {
+    left: (top, k) => week(edge + (a4 ? 7.4 : 5.7) * 7.48, top + 6 * k, a4 ? 7.4 : 5.7),
+    nudge: 3.5, kana: 'きょう', name: '今日', english: 'Today', before: ['昨日', 'Yesterday'], after: ['明日', 'Tomorrow'],
+  });
 
   // The stops. Each hour is a station to fill in as the day goes by.
   const start = track + (a4 ? 34 : 25);
@@ -240,6 +253,64 @@ const simple = (paper) => {
     ${head(edge, right, notes, 'ひとこと', 'A few words')}${range(lines).map((i) => line(edge, right, notes + under + row * (i + 1))).join('')}`;
 };
 
+// Weekly planner: the same sign, with the seven days as stops.
+const weekly = (p) => {
+  const { w, edge, small, label, row } = p;
+  const a4 = w === 210;
+  const right = w - edge;
+  const { line, head, checks } = kit(p);
+  const { track, drawing: sign } = stationSign(p, {
+    left: (top) => `<text x="${edge}" y="${top + small * 1.2}" font-size="${small}" class="caps">Weekly planner</text><text x="${edge}" y="${top + small * 1.2 + label * 1.4}" font-size="${label * 0.85}">週間予定</text>`,
+    nudge: 1.7, kana: 'こんしゅう', name: '今週', english: 'This week', before: ['先週', 'Last week'], after: ['来週', 'Next week'], note: 'Week starting',
+  });
+
+  // Three lines a day. The last is darker, to close the day.
+  const start = track + (a4 ? 28 : 21);
+  const end = a4 ? 276 : 194.5;
+  const split = a4 ? 114 : 80;
+  const block = (end - start) / 7;
+  const pitch = block / 3;
+  const dot = a4 ? 4.2 : 3.2;
+  const rail = edge + dot + 0.3;
+  const writing = rail + dot + (a4 ? 13 : 10);
+  const centre = (i) => start + i * block + block / 2;
+  const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const days = `<path d="M${rail} ${centre(0)}V${centre(6)}" style="stroke:${GREEN};stroke-width:${dot * 0.72}"/>
+    ${line(writing, split, start, 'strong')}
+    ${names.map((en, i) => {
+      const sunday = i === 6 ? RED : INK;
+      return `<circle cx="${rail}" cy="${centre(i)}" r="${dot}" fill="#fff" stroke="${sunday}" stroke-width=".55"/>
+      <text x="${rail}" y="${centre(i) + dot * 0.42}" font-size="${dot * 1.15}" class="bold" text-anchor="middle" style="fill:${sunday}">${'月火水木金土日'[i]}</text>
+      <text x="${rail + dot + 1.6}" y="${centre(i) + small * 0.38}" font-size="${small}" class="caps">${en}</text>
+      ${[1, 2, 3].map((n) => line(writing, split, start + i * block + n * pitch, n === 3 ? 'strong' : '')).join('')}`;
+    }).join('')}`;
+
+  // Three things, habits across the week, jobs to carry over and a note.
+  const x = split + (a4 ? 12 : 8);
+  const under = label * 0.55;
+  const habitRows = p.habits;
+  const later = a4 ? 3 : 2;
+  const notes = a4 ? 4 : 3;
+  // The first heading's rule lines up with Monday's first line, clear of the sign.
+  const first = start + pitch - under;
+  const gap = (end - first - 4 * under - (3 + habitRows + later + notes) * row) / 3;
+  const habits = first + under + 3 * row + gap;
+  const carry = habits + under + habitRows * row + gap;
+  const words = carry + under + later * row + gap;
+  const spot = a4 ? 5 : 3.75;
+  const spots = right - spot * 7;
+  const habitGrid = range(habitRows).map((r) => {
+    const y = habits + under + row * (r + 1);
+    return `${line(x, spots - 2, y)}${range(7).map((d) => `<circle class="ring" cx="${spots + spot * (d + 0.5)}" cy="${y - spot * 0.42}" r="${spot * 0.38}"/>`).join('')}`;
+  }).join('');
+  const initials = range(7).map((d) => `<text x="${spots + spot * (d + 0.5)}" y="${habits}" font-size="${small * 0.9}" class="soft" text-anchor="middle">${'MTWTFSS'[d]}</text>`).join('');
+  return `${sign}${days}
+    ${head(x, right, first, '三つ', 'Three things')}${checks(x, right, first + under + row, 3)}
+    <text x="${x}" y="${habits}" font-size="${label}" class="bold">習慣</text><text x="${x + label * 2.3}" y="${habits}" font-size="${small}" class="caps">Habits</text>${initials}${line(x, right, habits + under, 'strong')}${habitGrid}
+    ${head(x, right, carry, '来週へ', 'For next week')}${checks(x, right, carry + under + row, later)}
+    ${head(x, right, words, 'ひとこと', 'A few words')}${range(notes).map((i) => line(x, right, words + under + row * (i + 1))).join('')}`;
+};
+
 const html = (title, draw) => (size) => {
   const p = PAPER[size];
   return `<!doctype html><html lang="en-GB"><meta charset="utf-8"><title>${title} | tokyohause</title>
@@ -272,4 +343,5 @@ makePdfs([
   ['daily-tracker', html('Daily tracker', street)],
   ['daily-tracker-station', html('Station sign daily tracker', railway)],
   ['daily-tracker-simple', html('Simple daily tracker', simple)],
+  ['weekly-planner', html('Weekly planner', weekly)],
 ]);

@@ -1,7 +1,7 @@
 // The free PDFs. Add one here, then put its files in src/printables/ as
 // <slug>-a4.pdf and <slug>-a5.pdf. Until a file is there, the page offers to
 // email people when it's ready. The full plan is in docs/free-pdfs.md.
-export type PreviewKind = 'year' | 'month' | 'lined' | 'dots' | 'grid' | 'list' | 'daily' | 'station' | 'simple';
+export type PreviewKind = 'year' | 'month' | 'lined' | 'dots' | 'grid' | 'list' | 'daily' | 'station' | 'simple' | 'week';
 
 export interface Printable {
   slug: string;
@@ -26,6 +26,7 @@ export const printables: Printable[] = [
   { slug: 'daily-tracker', title: 'Daily tracker', summary: 'One undated page for any day.', details: 'Write in the date and circle the weekday, then fill in your hours, three things to do, habits, sleep, water and mood. Print a fresh page whenever you need one.', preview: 'daily', shelf: notebooks },
   { slug: 'daily-tracker-station', title: 'Station sign daily tracker', summary: 'Your day as a train line.', details: 'An undated page styled like a Japanese station sign. Each hour is a stop to fill in as you go, with room for three things to do, habits, sleep, water, mood and a few words.', preview: 'station', shelf: notebooks },
   { slug: 'daily-tracker-simple', title: 'Simple daily tracker', summary: 'A quick check-in for any day.', details: 'An undated page with three things to do, five habits, your mood and lines for a few words. No hours to fill in.', preview: 'simple', shelf: paper },
+  { slug: 'weekly-planner', title: 'Weekly planner', summary: 'Seven days, seven stops.', details: 'An undated week styled like a Japanese station sign. Write in the starting date, then plan Monday to Sunday, with room for three things to do, daily habits, jobs for next week and a few words.', preview: 'week', shelf: notebooks },
 ];
 
 export const sizes = ['a4', 'a5'] as const;

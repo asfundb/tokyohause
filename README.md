@@ -46,7 +46,7 @@ brand introductions in `src/lib/brands.ts`.
 Downloading needs an email, which is saved to `signups.csv` (marked `free-pdf`)
 and added to Resend contacts. A cookie then lets that browser download the rest.
 `downloads.csv`, beside the sign-up list, has a line for each download.
-The PDFs are made by `scripts/printables/calendars.mjs`, `papers.mjs` and `daily.mjs`, which need Google Chrome.
+The PDFs are made by `scripts/printables/calendars.mjs`, `papers.mjs` and `planners.mjs`, which need Google Chrome.
 The plan for which PDFs to make is in `docs/free-pdfs.md`.
 
 ## Local product preview

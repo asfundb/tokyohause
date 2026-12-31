@@ -118,4 +118,19 @@ const january = month(0);
       {range(6).map((i) => <path d={`M12 ${216 + i * 10}H198`} />)}
     </g>
   )}
+  {kind === 'week' && (
+    <g class="daily">
+      <text x="105" y="44" class="sign">今週</text>
+      <text x="105" y="53.500" class="stop">This week</text>
+      <rect x="164.500" y="16.500" width="33" height="18" rx="2.600" class="plate" />
+      <path d="M12 58H101.500V65H12ZM108.500 58H193L198 61.500L193 65H108.500Z" class="green" />
+      <path d="M16.500 100V262" class="rail" />
+      {range(7).map((i) => <circle cx="16.500" cy={99.6 + i * 27.14} r="4.200" class={i === 6 ? 'station sunday' : 'station'} />)}
+      {range(22).map((i) => <path d={`M34 ${86 + i * 9.05}H114`} class={i % 3 === 0 ? 'rule' : undefined} />)}
+      <path d="M126 95H198M126 138H198M126 198.500H198M126 241.500H198" class="rule" />
+      {[103.6, 112.2, 120.8, 207.1, 215.7, 224.3].map((y) => <><rect x="126" y={y - 4.8} width="3.600" height="3.600" /><path d={`M132 ${y}H198`} /></>)}
+      {range(5).map((r) => <><path d={`M126 ${146.6 + r * 8.6}H161`} />{range(7).map((d) => <circle cx={165.5 + d * 5} cy={144.5 + r * 8.6} r="1.900" class="ring" />)}</>)}
+      {range(4).map((i) => <path d={`M126 ${250.1 + i * 8.6}H198`} />)}
+    </g>
+  )}
 </svg>

@@ -448,6 +448,7 @@ main .free-grid h2 { margin: 1rem 0 0; font-size: 1.35rem; }
 .daily .rail { stroke: #2f7a5c; stroke-width: 2.8; }
 .daily .plate { stroke: #2f7a5c; stroke-width: 1; }
 .daily .station { fill: #fff; stroke: var(--indigo); stroke-width: 0.5; }
+.daily .sunday { stroke: var(--vermilion); }
 main .free-item h2 { margin: 2.5rem 0 0.5rem; font-size: 1.3rem; }
 .free-item .description + .description { margin-top: 0.75rem; }
 #get { max-width: 26rem; scroll-margin-top: 2rem; }
