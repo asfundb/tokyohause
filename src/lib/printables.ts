@@ -1,7 +1,7 @@
 // The free PDFs. Add one here, then put its files in src/printables/ as
 // <slug>-a4.pdf and <slug>-a5.pdf. Until a file is there, the page offers to
 // email people when it's ready. The full plan is in docs/free-pdfs.md.
-export type PreviewKind = 'year' | 'month' | 'lined' | 'dots' | 'grid' | 'list';
+export type PreviewKind = 'year' | 'month' | 'lined' | 'dots' | 'grid' | 'list' | 'daily' | 'station' | 'simple';
 
 export interface Printable {
   slug: string;
@@ -23,6 +23,9 @@ export const printables: Printable[] = [
   { slug: 'dot-grid-paper', title: 'Dot grid paper', summary: 'Light dots, 5mm apart.', details: 'Dots 5mm apart, light enough to disappear behind your writing. Good for journals, layouts and lettering.', preview: 'dots', shelf: pens },
   { slug: 'grid-paper', title: 'Grid paper', summary: 'A fine 5mm grid.', details: 'A 5mm grid in a fine line, for sketches, sums and neat notes.', preview: 'grid', shelf: pens },
   { slug: 'to-do-list', title: 'To-do list', summary: 'A plain checklist for the day.', details: 'A space for the date, boxes to tick and lines to write on. Nothing else.', preview: 'list', shelf: paper },
+  { slug: 'daily-tracker', title: 'Daily tracker', summary: 'One undated page for any day.', details: 'Write in the date and circle the weekday, then fill in your hours, three things to do, habits, sleep, water and mood. Print a fresh page whenever you need one.', preview: 'daily', shelf: notebooks },
+  { slug: 'daily-tracker-station', title: 'Station sign daily tracker', summary: 'Your day as a train line.', details: 'An undated page styled like a Japanese station sign. Each hour is a stop to fill in as you go, with room for three things to do, habits, sleep, water, mood and a few words.', preview: 'station', shelf: notebooks },
+  { slug: 'daily-tracker-simple', title: 'Simple daily tracker', summary: 'A quick check-in for any day.', details: 'An undated page with three things to do, five habits, your mood and lines for a few words. No hours to fill in.', preview: 'simple', shelf: paper },
 ];
 
 export const sizes = ['a4', 'a5'] as const;

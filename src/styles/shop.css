@@ -431,6 +431,23 @@ main .free-grid h2 { margin: 1rem 0 0; font-size: 1.35rem; }
 .paper .name { font: 500 7px var(--mincho); fill: var(--rule-deep); }
 .paper .day { font-size: 4px; text-anchor: middle; }
 .paper .date { font-size: 6px; }
+.daily { --indigo: #1f3a50; --vermilion: #c0432e; }
+.daily .kanji { font-size: 40px; font-weight: 700; fill: var(--indigo); }
+.daily .today { font-size: 11px; font-weight: 700; fill: var(--vermilion); }
+.daily .sky { fill: #eef1f1; stroke: none; }
+.daily .hill { fill: #b9c6ce; stroke: none; }
+.daily .ink { fill: var(--indigo); stroke: none; }
+.daily .sun { fill: var(--vermilion); }
+.daily .wire, .daily .rule { stroke: var(--indigo); }
+.daily .ring, .daily .mood { fill: none; stroke: var(--indigo); stroke-width: 0.5; }
+.daily .mood { stroke: var(--vermilion); }
+.daily .kanji.small { font-size: 34px; }
+.daily .sign, .daily .stop { font-size: 25px; font-weight: 700; text-anchor: middle; fill: var(--indigo); }
+.daily .stop { font-size: 6px; }
+.daily .green { fill: #2f7a5c; stroke: none; }
+.daily .rail { stroke: #2f7a5c; stroke-width: 2.8; }
+.daily .plate { stroke: #2f7a5c; stroke-width: 1; }
+.daily .station { fill: #fff; stroke: var(--indigo); stroke-width: 0.5; }
 main .free-item h2 { margin: 2.5rem 0 0.5rem; font-size: 1.3rem; }
 .free-item .description + .description { margin-top: 0.75rem; }
 #get { max-width: 26rem; scroll-margin-top: 2rem; }

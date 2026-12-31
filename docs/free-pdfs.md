@@ -23,7 +23,7 @@ Researched 26 December 2026. Work from top to bottom and tick items off once the
 
 | Done | # | PDF | Evidence | Why it's here | Shop link |
 |---|---|---|---|---|---|
-| [ ] | 7 | Daily planner, timed | Strong | The first page in PrintablePlanners' popular list | MD Notebook 1 Day 1 Page |
+| [x] | 7 | Daily tracker, undated: street scene, station sign and simple | Strong | The first page in PrintablePlanners' popular list | MD Notebook 1 Day 1 Page |
 | [ ] | 8 | Weekly planner, undated | Strong | In PrintablePlanners' top 15; never goes out of date | Traveler's Notebook |
 | [ ] | 9 | Monthly planner, undated | Strong | Several versions in PrintablePlanners' top 15 | Log Stickers |
 | [ ] | 10 | 90-day calendar | Strong | Second in PrintablePlanners' popular list | Penco pens |

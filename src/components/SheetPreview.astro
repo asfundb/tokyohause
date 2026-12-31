@@ -66,4 +66,56 @@ const january = month(0);
       ))}
     </>
   )}
+  {kind === 'daily' && (
+    <g class="daily">
+      <text x="11" y="60" class="kanji">今</text>
+      <text x="11" y="101" class="kanji">日</text>
+      <text x="12" y="120" class="today">TODAY</text>
+      <rect x="64" y="25" width="118" height="80" class="sky" />
+      <path d="M64 86Q92 78 105 62Q120 82 182 87V105H64Z" class="hill" />
+      <circle cx="131" cy="56" r="15" class="sun" />
+      <path d="M64 88Q70 85 74 78H92Q95 85 101 88V105H64ZM122 94L133 86L144 94V105H122ZM156 91Q163 88 167 82H182V105H156ZM150 37H152V105H150ZM142 41H160V42.500H142ZM183 25H198V105H183Z" class="ink" />
+      <path d="M64 74Q92 80 115 72Q125 55 143 41M159 41Q170 43 182 34" class="wire" />
+      {range(7).map((i) => <circle cx={142 + i * 9} cy="117" r="3.4" class="ring" />)}
+      {[0, 1, 2, 3].flatMap((row) => range(5).map((i) => <circle cx={16 + i * 8} cy={[153, 161, 199, 207][row]} r="2.8" class="ring" />))}
+      {[[12, 52], [64, 126], [136, 198]].map(([x, to]) => <path d={`M${x} 143H${to}`} class="rule" />)}
+      <path d="M12 190H52M12 237H52M136 186H198M136 246H198" class="rule" />
+      {range(5).map((i) => <circle cx={16 + i * 8} cy={252 - i * 1.5} r="3" class="mood" />)}
+      {range(16).map((i) => <path d={`M71 ${151.500 + i * 8.6}H126`} />)}
+      {[0, 1, 2, 5, 6, 7, 8, 9].map((i) => <><rect x="136" y={147.500 + i * 8.6} width="3.6" height="3.6" /><path d={`M142 ${151.500 + i * 8.6}H198`} /></>)}
+      {range(4).map((i) => <path d={`M136 ${254.500 + i * 8.6}H198`} />)}
+    </g>
+  )}
+  {kind === 'station' && (
+    <g class="daily">
+      <text x="105" y="44" class="sign">今日</text>
+      <text x="105" y="53.500" class="stop">Today</text>
+      {range(7).map((i) => <circle cx={15.700 + i * 8} cy="22" r="3.200" class="ring" />)}
+      <rect x="164.500" y="16.500" width="33" height="18" rx="2.600" class="plate" />
+      <path d="M12 58H101.500V65H12ZM108.500 58H193L198 61.500L193 65H108.500Z" class="green" />
+      <path d="M12 94H114M126 94H198M126 136.500H198M126 195.500H198" class="rule" />
+      <path d="M22.500 101V264" class="rail" />
+      {range(18).map((i) => <><circle cx="22.500" cy={101 + i * 9.6} r="1.900" class="station" /><path d={`M27.500 ${103 + i * 9.6}H114`} /></>)}
+      {[103, 111.6, 120.2, 145, 153.6, 162.2, 170.8, 179.4].map((y) => <><rect x="126" y={y - 4.8} width="3.600" height="3.600" /><path d={`M132 ${y}H198`} /></>)}
+      {range(4).map((i) => <path d={`M126 ${204 + i * 8.6}H198`} />)}
+      {[244, 254.5].flatMap((y) => range(8).map((i) => <circle cx={153 + i * 6} cy={y} r="2" class="ring" />))}
+      {range(5).map((i) => <circle cx={155 + i * 9.6} cy="265" r="2.700" class="ring" />)}
+    </g>
+  )}
+  {kind === 'simple' && (
+    <g class="daily">
+      <text x="11" y="47" class="kanji small">今</text>
+      <text x="11" y="81" class="kanji small">日</text>
+      <text x="12" y="104" class="today">TODAY</text>
+      <circle cx="134" cy="51" r="19" class="sun" />
+      <path d="M66 90H198M169 34V90M159.500 38H178.500M100 60V90M95.500 62H104.500M66 59Q78 65 96 62Q124 56 160 38Q184 45 198 34M66 63Q82 69 104 62Q136 60 178 38Q190 41 198 37" class="wire" />
+      <path d="M66 105H79M86 105H99" class="rule" />
+      {range(7).map((i) => <circle cx={141 + i * 8.8} cy="101" r="3.400" class="ring" />)}
+      <path d="M12 133H99M111 133H198M12 206H198" class="rule" />
+      {range(5).map((i) => <><rect x="111" y={138 + i * 10} width="4.200" height="4.200" /><path d={`M118 ${143 + i * 10}H198`} /></>)}
+      {range(3).map((i) => <><rect x="12" y={138 + i * 10} width="4.200" height="4.200" /><path d={`M19 ${143 + i * 10}H99`} /></>)}
+      {range(5).map((i) => <circle cx={54 + i * 10} cy={176 - i * 1.2} r="3.400" class="mood" />)}
+      {range(6).map((i) => <path d={`M12 ${216 + i * 10}H198`} />)}
+    </g>
+  )}
 </svg>
